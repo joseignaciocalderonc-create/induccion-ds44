@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15171a">
+<meta name="description" content="Inducción de seguridad D.S. N°44: videos, prueba de toma de conocimiento, certificado e informes de cumplimiento.">
+<title>Inducción DS 44</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--ink:#15171a;--mute:#5c6166;--line:#e3e1dc;--panel:#f6f4f0;--acc:#e4572e;--acc-d:#c4431d;--sup:#1f4e5a;--ok:#1d7a46;--bad:#b3261e;--warn:#9a6b0f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.tape{height:10px;background:repeating-linear-gradient(-45deg,var(--acc) 0 14px,var(--ink) 14px 28px)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 0px) 0 0}
+.bar{display:flex;align-items:center;gap:12px;max-width:1040px;margin:auto;padding:12px max(4vw,14px)}
+.bar h1{font-size:22px;line-height:1.1;margin:0;font-weight:800}
+.bar h1 span{color:var(--acc)}
+.bar .who{margin-left:auto;font-size:13px;color:var(--mute);text-align:right;line-height:1.3}
+nav{display:flex;gap:2px;overflow-x:auto;max-width:1040px;margin:auto;padding:0 max(4vw,14px);scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;border:0;border-bottom:3px solid transparent;background:none;color:var(--mute);padding:10px 12px;min-height:44px;font:600 15px Archivo,sans-serif;cursor:pointer}
+nav button.on{color:var(--ink);border-color:var(--acc)}
+main{max-width:1040px;margin:auto;padding:20px max(4vw,14px) calc(60px + env(safe-area-inset-bottom))}
+h2{font-size:23px;line-height:1.15;margin:0 0 6px;font-weight:800}
+h3{font-size:17px;margin:20px 0 8px;font-weight:700}
+p{margin:0 0 12px}
+.sub{color:var(--mute);margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.narrow{max-width:460px;margin:20px auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:2px 14px}
+.grid.g2{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid #cfcbc3;border-radius:10px;padding:10px 12px;min-height:46px}
+textarea{min-height:170px;line-height:1.45;font-size:15px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{font:inherit;font-weight:600;min-height:46px;padding:10px 18px;border-radius:10px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri:hover{background:var(--acc-d)}
+.btn.wa{background:#1d7a46;border-color:#1d7a46;color:#fff}
+.btn.peligro{color:var(--bad);border-color:#e0b4b0}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
+.btn.full{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.hint{font-size:13.5px;color:var(--mute)}
+.err{color:var(--bad);font-size:14px;min-height:1.2em;margin-top:8px}
+.okm{color:var(--ok);font-size:14px;margin-top:8px}
+.linkbox{word-break:break-all;font-family:ui-monospace,monospace;font-size:13px;background:#fff;border:1px dashed var(--sup);border-radius:8px;padding:10px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.tag.Aprobado,.tag.activo{background:#1d7a4620;color:var(--ok)}
+.tag.Reprobado,.tag.suspendido{background:#b3261e1c;color:var(--bad)}
+.tag.Pendiente,.tag.pendiente{background:#e9b94930;color:var(--warn)}
+.list .it{padding:12px 0;border-bottom:1px solid var(--line)}
+.list .it:last-child{border-bottom:0}
+.it .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.meta{font-size:13.5px;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:16px}
+.kpi{border-left:4px solid var(--sup);padding:4px 12px}
+.kpi b{display:block;font-size:30px;line-height:1.1;font-weight:800}.kpi span{font-size:13px;color:var(--mute)}
+.kpi.main{border-color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{text-align:right;white-space:nowrap}
+.meter{height:8px;background:#e7e3dc;border-radius:99px;overflow:hidden;min-width:60px}
+.meter i{display:block;height:100%;background:var(--ok)}
+.steps{display:flex;gap:6px;margin:0 0 18px;padding:0;list-style:none}
+.steps li{flex:1;padding:8px 2px 0;border-top:4px solid var(--line);font-size:13px;color:var(--mute);font-weight:600}
+.steps li.on{border-color:var(--acc);color:var(--ink)}.steps li.done{border-color:var(--sup);color:var(--sup)}
+.vid{padding:14px 0;border-bottom:1px solid var(--line)}
+.prog{height:8px;background:#e7e3dc;border-radius:99px;margin-top:10px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--sup);width:0;transition:width .4s}
+.player{position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;margin-top:12px}
+.player iframe,.player>div{position:absolute;inset:0;width:100%;height:100%}
+.q{padding:14px 0;border-bottom:1px solid var(--line)}
+.q p{font-weight:600;margin-bottom:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:400;font-size:16px;margin:4px 0;border:1px solid transparent}
+.opt:has(input:checked){background:#fff;border-color:var(--acc)}
+.opt input{width:22px;height:22px;min-height:0;margin-top:2px;flex:none;accent-color:var(--acc)}
+.chk{display:flex;gap:10px;align-items:center;font-weight:400;font-size:15px;margin:6px 0}
+.chk input{width:20px;height:20px;min-height:0;accent-color:var(--acc)}
+.big{font-size:clamp(56px,14vw,84px);font-weight:800;line-height:1}
+details summary{cursor:pointer;color:var(--sup);font-weight:600;padding:6px 0}
+.loading{color:var(--mute);padding:30px 0;text-align:center}
+.scroll{overflow-x:auto}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90vw}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast,.prog i{transition:none}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;grid-template-columns:1fr auto;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td.full{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="tape"></div>
+<header>
+  <div class="bar"><h1>Inducción <span>DS 44</span></h1><div class="who" id="who"></div></div>
+  <nav id="nav" hidden></nav>
+</header>
+<main id="app"><p class="loading">Cargando…</p></main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+/* ============================================================
+   CONFIGURACIÓN: pega aquí la URL de tu servidor Apps Script
+   (Implementar > Gestionar implementaciones > URL que termina en /exec)
+   ============================================================ */
+var SERVIDOR = '';
+
+/* ===== CÓDIGO COMPARTIDO (app y funciones de correo) =====
+   Cumplimiento por persona, instalación y razón social; informe PDF/Excel; certificado PDF. */
+var NARANJA = [228, 87, 46], TINTA = [21, 23, 26], GRIS = [92, 97, 102];
+
+function fmtFecha(f, conHora) {
+  if (!f) return '';
+  var d = new Date(f);
+  var p = function (n) { return String(n).padStart(2, '0'); };
+  // Fecha en hora de Chile
+  var s = d.toLocaleString('en-CA', { timeZone: 'America/Santiago', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+  var m = s.match(/(\d{4})-(\d{2})-(\d{2}),?\s*(\d{2}):(\d{2})/);
+  if (!m) return d.toISOString().slice(0, 10);
+  return m[3] + '-' + m[2] + '-' + m[1] + (conHora ? ' ' + (m[4] === '24' ? '00' : m[4]) + ':' + m[5] : '');
+}
+
+/** links: [{id, creado, supervisor, trabajador, correo, telefono, empresa, instalacion}]
+    resultados: [{id, link_id, fecha, nombre, rut, cargo, pct, aprobado, ...}] */
+function calcularCumplimiento(links, resultados) {
+  var porLink = {};
+  resultados.forEach(function (r) { (porLink[r.link_id] = porLink[r.link_id] || []).push(r); });
+  var personas = links.map(function (l) {
+    var rs = (porLink[l.id] || []).slice().sort(function (a, b) { return new Date(b.fecha) - new Date(a.fecha); });
+    var ap = rs.filter(function (r) { return r.aprobado; })[0];
+    var r = ap || rs[0];
+    return {
+      linkId: l.id, empresa: l.empresa, instalacion: l.instalacion, supervisor: l.supervisor || '',
+      nombre: (r && r.nombre) || l.trabajador || '(sin nombre)', rut: (r && r.rut) || '', cargo: (r && r.cargo) || '',
+      correo: (r && r.correo) || l.correo || '', enviado: l.creado, fecha: r ? r.fecha : null, pct: r ? r.pct : null,
+      intentos: rs.length, estado: ap ? 'Aprobado' : rs.length ? 'Reprobado' : 'Pendiente', resultado: ap || null
+    };
+  });
+  function agrupar(clave) {
+    var g = {}, orden = [];
+    personas.forEach(function (p) {
+      var k = clave(p);
+      if (!g[k]) { g[k] = { empresa: p.empresa, instalacion: p.instalacion, enviados: 0, aprobados: 0, reprobados: 0, pendientes: 0 }; orden.push(k); }
+      var x = g[k]; x.enviados++;
+      if (p.estado === 'Aprobado') x.aprobados++; else if (p.estado === 'Reprobado') x.reprobados++; else x.pendientes++;
+    });
+    return orden.sort().map(function (k) { var x = g[k]; x.cumplimiento = x.enviados ? Math.round(x.aprobados * 100 / x.enviados) : 0; return x; });
+  }
+  var porInstalacion = agrupar(function (p) { return p.empresa + ' | ' + p.instalacion; });
+  var porEmpresa = agrupar(function (p) { return p.empresa; });
+  var total = { enviados: personas.length, aprobados: 0, reprobados: 0, pendientes: 0 };
+  personas.forEach(function (p) { if (p.estado === 'Aprobado') total.aprobados++; else if (p.estado === 'Reprobado') total.reprobados++; else total.pendientes++; });
+  total.cumplimiento = total.enviados ? Math.round(total.aprobados * 100 / total.enviados) : 0;
+  personas.sort(function (a, b) { return (a.empresa + a.instalacion + a.nombre).localeCompare(b.empresa + b.instalacion + b.nombre, 'es'); });
+  return { personas: personas, porInstalacion: porInstalacion, porEmpresa: porEmpresa, total: total };
+}
+
+/** Informe de cumplimiento en PDF (A4 horizontal). */
+function informePDF(jsPDF, autoTable, c, opciones) {
+  opciones = opciones || {};
+  var doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' }), W = doc.internal.pageSize.getWidth();
+  doc.setFillColor(NARANJA[0], NARANJA[1], NARANJA[2]); doc.rect(0, 0, W, 6, 'F');
+  doc.setTextColor(TINTA[0], TINTA[1], TINTA[2]); doc.setFont('helvetica', 'bold'); doc.setFontSize(17);
+  doc.text(opciones.titulo || 'Informe de cumplimiento – Inducción D.S. N°44', 14, 18);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(GRIS[0], GRIS[1], GRIS[2]);
+  doc.text('Generado el ' + fmtFecha(new Date(), true) + (opciones.filtro ? '   ·   ' + opciones.filtro : ''), 14, 25);
+  var t = c.total;
+  doc.setTextColor(TINTA[0], TINTA[1], TINTA[2]); doc.setFontSize(11);
+  doc.text('Inducciones enviadas: ' + t.enviados + '    Aprobadas: ' + t.aprobados + '    Reprobadas: ' + t.reprobados +
+    '    Pendientes: ' + t.pendientes + '    Cumplimiento: ' + t.cumplimiento + '%', 14, 33);
+  if (opciones.nota) { doc.setFontSize(10); doc.text(opciones.nota, 14, 39); }
+  var estilo = { headStyles: { fillColor: TINTA, textColor: 255, fontStyle: 'bold' }, styles: { fontSize: 9, cellPadding: 2 },
+    alternateRowStyles: { fillColor: [246, 244, 240] }, margin: { left: 14, right: 14 } };
+  var y = opciones.nota ? 44 : 39;
+  if (c.porEmpresa.length > 1 || opciones.mostrarEmpresas) {
+    autoTable(doc, Object.assign({ startY: y, head: [['Razón social', 'Enviadas', 'Aprobadas', 'Reprobadas', 'Pendientes', 'Cumplimiento']],
+      body: c.porEmpresa.map(function (x) { return [x.empresa, x.enviados, x.aprobados, x.reprobados, x.pendientes, x.cumplimiento + '%']; }) }, estilo));
+    y = doc.lastAutoTable.finalY + 6;
+  }
+  autoTable(doc, Object.assign({ startY: y, head: [['Razón social', 'Instalación', 'Enviadas', 'Aprobadas', 'Reprobadas', 'Pendientes', 'Cumplimiento']],
+    body: c.porInstalacion.map(function (x) { return [x.empresa, x.instalacion, x.enviados, x.aprobados, x.reprobados, x.pendientes, x.cumplimiento + '%']; }) }, estilo));
+  y = doc.lastAutoTable.finalY + 8;
+  if (y > 170) { doc.addPage(); y = 16; }
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.text('Detalle por persona', 14, y);
+  autoTable(doc, Object.assign({ startY: y + 3, head: [['Persona trabajadora', 'RUT', 'Cargo', 'Razón social', 'Instalación', 'Supervisor', 'Enviada', 'Rendida', 'Logro', 'Estado']],
+    body: c.personas.map(function (p) { return [p.nombre, p.rut, p.cargo, p.empresa, p.instalacion, p.supervisor, fmtFecha(p.enviado), fmtFecha(p.fecha), p.pct == null ? '' : p.pct + '%', p.estado]; }),
+    didParseCell: function (d) {
+      if (d.section === 'body' && d.column.index === 9) {
+        d.cell.styles.fontStyle = 'bold';
+        d.cell.styles.textColor = d.cell.raw === 'Aprobado' ? [29, 122, 70] : d.cell.raw === 'Reprobado' ? [179, 38, 30] : [150, 110, 20];
+      }
+    } }, estilo));
+  var n = doc.getNumberOfPages();
+  for (var i = 1; i <= n; i++) {
+    doc.setPage(i); doc.setFontSize(8); doc.setTextColor(GRIS[0], GRIS[1], GRIS[2]);
+    doc.text('Inducción DS 44 · Página ' + i + ' de ' + n, W - 14, doc.internal.pageSize.getHeight() - 8, { align: 'right' });
+  }
+  return doc;
+}
+
+/** Informe de cumplimiento en Excel (3 hojas). */
+function informeExcel(XLSX, c) {
+  var wb = XLSX.utils.book_new();
+  function hoja(nombre, filas, anchos) {
+    var ws = XLSX.utils.aoa_to_sheet(filas);
+    ws['!cols'] = anchos.map(function (w) { return { wch: w }; });
+    XLSX.utils.book_append_sheet(wb, ws, nombre);
+  }
+  hoja('Por razón social', [['Razón social', 'Enviadas', 'Aprobadas', 'Reprobadas', 'Pendientes', 'Cumplimiento %']]
+    .concat(c.porEmpresa.map(function (x) { return [x.empresa, x.enviados, x.aprobados, x.reprobados, x.pendientes, x.cumplimiento]; })), [34, 10, 10, 11, 11, 15]);
+  hoja('Por instalación', [['Razón social', 'Instalación', 'Enviadas', 'Aprobadas', 'Reprobadas', 'Pendientes', 'Cumplimiento %']]
+    .concat(c.porInstalacion.map(function (x) { return [x.empresa, x.instalacion, x.enviados, x.aprobados, x.reprobados, x.pendientes, x.cumplimiento]; })), [34, 30, 10, 10, 11, 11, 15]);
+  hoja('Por persona', [['Persona trabajadora', 'RUT', 'Cargo', 'Correo', 'Razón social', 'Instalación', 'Supervisor', 'Fecha envío', 'Fecha prueba', 'Logro %', 'Intentos', 'Estado']]
+    .concat(c.personas.map(function (p) { return [p.nombre, p.rut, p.cargo, p.correo, p.empresa, p.instalacion, p.supervisor, fmtFecha(p.enviado), fmtFecha(p.fecha, true), p.pct == null ? '' : p.pct, p.intentos, p.estado]; })),
+    [30, 14, 20, 28, 30, 28, 24, 12, 17, 9, 9, 12]);
+  return wb;
+}
+
+/** Certificado individual (A4 vertical). r = resultado aprobado; aj = ajustes (firma). */
+function certificadoPDF(jsPDF, r, aj) {
+  aj = aj || {};
+  var doc = new jsPDF({ unit: 'mm', format: 'a4' }), W = doc.internal.pageSize.getWidth(), y = 30;
+  doc.setFillColor(NARANJA[0], NARANJA[1], NARANJA[2]); doc.rect(0, 0, W, 8, 'F');
+  doc.setTextColor(TINTA[0], TINTA[1], TINTA[2]); doc.setFont('helvetica', 'bold'); doc.setFontSize(20);
+  doc.text('CERTIFICADO DE INDUCCIÓN', W / 2, y, { align: 'center' });
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(11); doc.setTextColor(GRIS[0], GRIS[1], GRIS[2]);
+  doc.text('Obligación de informar los riesgos laborales – D.S. N°44 (Ley N°16.744)', W / 2, y += 8, { align: 'center' });
+  doc.setTextColor(TINTA[0], TINTA[1], TINTA[2]); y += 16;
+  var fila = function (k, v) {
+    doc.setFont('helvetica', 'bold'); doc.text(k, 22, y);
+    doc.setFont('helvetica', 'normal'); var l = doc.splitTextToSize(String(v || '—'), 120); doc.text(l, 72, y); y += 7 * l.length + 1;
+  };
+  fila('Persona trabajadora', r.nombre); fila('RUT', r.rut); fila('Cargo', r.cargo); fila('Razón social', r.empresa);
+  fila('Instalación', r.instalacion); fila('Supervisor', r.supervisor); fila('Fecha', fmtFecha(r.fecha, true));
+  fila('Resultado', r.buenas + ' de ' + r.total + ' respuestas correctas – ' + r.pct + '% (mínimo ' + r.minimo + '%) – APROBADO');
+  y += 4; doc.setFont('helvetica', 'bold'); doc.text('Contenidos informados', 22, y); y += 7; doc.setFont('helvetica', 'normal');
+  (r.videos || []).forEach(function (v) { var l = doc.splitTextToSize('•  ' + v, 165); doc.text(l, 26, y); y += 6 * l.length; });
+  y += 6;
+  var txt = doc.splitTextToSize('Se certifica que la persona trabajadora individualizada fue informada de los riesgos laborales de su puesto de trabajo, ' +
+    'de las medidas preventivas y de los métodos de trabajo correctos, y aprobó la evaluación de toma de conocimiento.', 166);
+  doc.text(txt, 22, y);
+  y = Math.max(y + 40, 245);
+  doc.setDrawColor(TINTA[0], TINTA[1], TINTA[2]); doc.line(25, y, 90, y); doc.line(120, y, 185, y);
+  doc.setFontSize(10);
+  doc.text([r.nombre, 'Persona trabajadora'], 57.5, y + 6, { align: 'center' });
+  doc.text([aj.firma_nombre || 'Experto/a en Prevención de Riesgos', 'Experto/a en Prevención de Riesgos'].concat(aj.firma_registro ? ['Registro ' + aj.firma_registro] : []), 152.5, y + 6, { align: 'center' });
+  doc.setFontSize(8); doc.setTextColor(GRIS[0], GRIS[1], GRIS[2]);
+  doc.text('Código de verificación: ' + String(r.id || '').slice(0, 8).toUpperCase(), W / 2, 287, { align: 'center' });
+  return doc;
+}
+
+
+(function () {
+'use strict';
+var $ = function (s) { return document.querySelector(s); }, app = $('#app');
+function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function toast(m) { var t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.k); toast.k = setTimeout(function () { t.classList.remove('on'); }, 3200); }
+function busy(b, on, t) { if (!b) return; if (on) { b.dataset.t = b.textContent; b.textContent = t || 'Procesando…'; b.disabled = true; } else { b.textContent = b.dataset.t || b.textContent; b.disabled = false; } }
+function appUrl() { return location.origin + location.pathname; }
+function rutOK(r) { r = String(r).replace(/[^0-9kK]/g, '').toUpperCase(); if (!/^\d{7,8}[\dK]$/.test(r)) return false; var s = 0, m = 2; for (var i = r.length - 2; i >= 0; i--) { s += +r[i] * m; m = m === 7 ? 2 : m + 1; } var d = 11 - s % 11; return r.slice(-1) === (d === 11 ? '0' : d === 10 ? 'K' : String(d)); }
+function telWa(t) { var d = String(t || '').replace(/\D/g, ''); if (d.length === 9 && d[0] === '9') d = '56' + d; if (d.length === 8) d = '569' + d; return d.length >= 10 ? d : ''; }
+function descargar(nombre, blob) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
+function copiar(texto) { (navigator.clipboard ? navigator.clipboard.writeText(texto) : Promise.reject()).then(function () { toast('Copiado'); }, function () { toast('No se pudo copiar; mantén presionado el texto para copiarlo.'); }); }
+function cargarScript(src) { return new Promise(function (ok, ko) { if (document.querySelector('script[src="' + src + '"]')) return ok(); var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { ko(new Error('No se pudo cargar ' + src)); }; document.head.appendChild(s); }); }
+function libsInformes() {
+  return cargarScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js')
+    .then(function () { return Promise.all([cargarScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js'), cargarScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js')]); });
+}
+function autoTableFn(doc, o) { return doc.autoTable(o); }
+var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+
+if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(SERVIDOR)) {
+  app.innerHTML = '<div class="card narrow"><h2>Falta configurar la app</h2><p>Abre <b>index.html</b> y pega en <b>SERVIDOR</b> la URL de tu servidor Apps Script (termina en <b>/exec</b>).</p></div>';
+  return;
+}
+var token = LS.get('ind44_tk'), yo = null, empresas = [], tab = '';
+
+function api(accion, datos) {
+  return fetch(SERVIDOR, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ accion: accion, token: token }, datos || {})), redirect: 'follow' })
+    .then(function (r) { return r.text(); }, function () { throw new Error('Sin conexión con el servidor. Revisa tu internet.'); })
+    .then(function (t) {
+      var j; try { j = JSON.parse(t); } catch (e) { throw new Error('El servidor no respondió bien. Revisa que la implementación tenga acceso "Cualquier persona".'); }
+      if (!j.ok) {
+        if (j.error === 'SESION') { token = null; yo = null; LS.set('ind44_tk', null); vAcceso('ingresar', 'Tu sesión expiró. Ingresa de nuevo.'); }
+        throw new Error(j.error);
+      }
+      return j.data;
+    });
+}
+function errMsg(e) { return (e && e.message) || String(e); }
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
+var instalarEvt = null;
+addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); instalarEvt = e; });
+
+/* ================= ARRANQUE ================= */
+var CODIGO = (new URLSearchParams(location.search).get('i') || '').replace(/[^a-f0-9]/gi, '');
+if (CODIGO) iniciarTrabajador();
+else if (token) entrar();
+else vAcceso('ingresar');
+
+function entrar() {
+  cargando('Cargando…');
+  return api('yo').then(function (r) { yo = r.perfil; empresas = r.empresas; panel(); })
+    .catch(function (e) { if (token) { token = null; LS.set('ind44_tk', null); } vAcceso('ingresar', errMsg(e) === 'SESION' ? '' : errMsg(e)); });
+}
+
+/* ================= ACCESO ================= */
+function vAcceso(vista, aviso) {
+  $('#nav').hidden = true; $('#who').textContent = '';
+  if (vista === 'ingresar') {
+    app.innerHTML = '<div class="card narrow"><h2>Ingresar</h2><p class="sub">Para expertos en prevención de riesgos y supervisores.</p>' +
+      '<label for="aC">Correo</label><input id="aC" type="email" autocomplete="email">' +
+      '<label for="aP">Contraseña</label><input id="aP" type="password" autocomplete="current-password">' +
+      '<div class="err" id="aE">' + esc(aviso || '') + '</div>' +
+      '<div class="row"><button class="btn pri full" id="aB">Ingresar</button></div>' +
+      '<div class="row"><button class="btn full" id="aR">Crear cuenta</button></div>' +
+      '<div class="row"><button class="btn sm" id="aO" style="border:0;background:none;color:var(--sup)">Olvidé mi contraseña</button></div></div>';
+    var go = function () {
+      var b = $('#aB'); busy(b, true, 'Ingresando…'); $('#aE').textContent = '';
+      api('ingresar', { correo: $('#aC').value, pass: $('#aP').value }).then(function (r) { token = r.token; LS.set('ind44_tk', token); return entrar(); })
+        .catch(function (e) { $('#aE').textContent = errMsg(e); busy(b, false); });
+    };
+    $('#aB').onclick = go; $('#aP').onkeydown = function (e) { if (e.key === 'Enter') go(); };
+    $('#aR').onclick = function () { vAcceso('registro'); };
+    $('#aO').onclick = function () { vRecuperar($('#aC').value.trim()); };
+    return;
+  }
+  app.innerHTML = '<div class="card narrow"><h2>Crear cuenta</h2>' +
+    '<label for="rRol">Soy</label><select id="rRol"><option value="supervisor">Supervisor/a</option><option value="experto">Experto/a en Prevención de Riesgos</option></select>' +
+    '<label for="rN">Nombre completo</label><input id="rN" autocomplete="name">' +
+    '<label for="rC">Correo</label><input id="rC" type="email" autocomplete="email">' +
+    '<label for="rT">Teléfono</label><input id="rT" type="tel" autocomplete="tel" placeholder="+56 9 1234 5678">' +
+    '<div id="rRegBox" hidden><label for="rReg">N° de registro SEREMI (opcional)</label><input id="rReg"></div>' +
+    '<label for="rP">Contraseña (mínimo 8 caracteres)</label><input id="rP" type="password" autocomplete="new-password">' +
+    '<label for="rP2">Repite la contraseña</label><input id="rP2" type="password" autocomplete="new-password">' +
+    '<div class="err" id="rE"></div><div class="row"><button class="btn pri full" id="rB">Crear cuenta</button></div>' +
+    '<div class="row"><button class="btn full" id="rV">Ya tengo cuenta</button></div>' +
+    '<p class="hint" style="margin-top:12px">Tu cuenta queda pendiente hasta que un experto en prevención la apruebe.</p></div>';
+  $('#rRol').onchange = function (e) { $('#rRegBox').hidden = e.target.value !== 'experto'; };
+  $('#rV').onclick = function () { vAcceso('ingresar'); };
+  $('#rB').onclick = function () {
+    $('#rE').textContent = '';
+    if ($('#rP').value !== $('#rP2').value) { $('#rE').textContent = 'Las contraseñas no coinciden.'; return; }
+    var b = $('#rB'); busy(b, true, 'Creando…');
+    var correo = $('#rC').value, pass = $('#rP').value;
+    api('registrar', { rol: $('#rRol').value, nombre: $('#rN').value, correo: correo, telefono: $('#rT').value, registro: $('#rReg').value, pass: pass })
+      .then(function (r) {
+        if (r.activo) return api('ingresar', { correo: correo, pass: pass }).then(function (x) { token = x.token; LS.set('ind44_tk', token); return entrar(); });
+        app.querySelector('.card').innerHTML = '<h2>Cuenta creada</h2><p>' + esc(r.mensaje) + '</p><div class="row"><button class="btn pri full" id="rI">Ir a ingresar</button></div>';
+        $('#rI').onclick = function () { vAcceso('ingresar'); };
+      }).catch(function (e) { $('#rE').textContent = errMsg(e); busy(b, false); });
+  };
+}
+function vRecuperar(correo) {
+  app.innerHTML = '<div class="card narrow"><h2>Recuperar contraseña</h2><p class="sub">Te enviaremos un código a tu correo.</p>' +
+    '<label for="oC">Correo</label><input id="oC" type="email" autocomplete="email">' +
+    '<div class="row"><button class="btn full" id="oS">Enviarme el código</button></div>' +
+    '<div id="oPaso2" hidden><label for="oK">Código de 6 dígitos</label><input id="oK" inputmode="numeric" maxlength="6">' +
+    '<label for="oN">Nueva contraseña (mínimo 8 caracteres)</label><input id="oN" type="password" autocomplete="new-password">' +
+    '<div class="row"><button class="btn pri full" id="oB">Cambiar contraseña</button></div></div>' +
+    '<div class="err" id="oE"></div><div class="row"><button class="btn full" id="oV">Volver</button></div></div>';
+  $('#oC').value = correo || '';
+  $('#oV').onclick = function () { vAcceso('ingresar'); };
+  $('#oS').onclick = function () {
+    var b = this; busy(b, true, 'Enviando…'); $('#oE').textContent = '';
+    api('recuperarClave', { correo: $('#oC').value }).then(function () { busy(b, false); b.textContent = 'Reenviar código'; $('#oPaso2').hidden = false; toast('Si el correo está registrado, te llegará un código.'); })
+      .catch(function (e) { $('#oE').textContent = errMsg(e); busy(b, false); });
+  };
+  $('#oB').onclick = function () {
+    var b = this; busy(b, true); $('#oE').textContent = '';
+    api('restablecerClave', { correo: $('#oC').value, codigo: $('#oK').value, nueva: $('#oN').value })
+      .then(function () { toast('Contraseña cambiada. Ya puedes ingresar.'); vAcceso('ingresar'); })
+      .catch(function (e) { $('#oE').textContent = errMsg(e); busy(b, false); });
+  };
+}
+
+/* ================= PANEL ================= */
+function esExperto() { return yo && yo.rol === 'experto'; }
+function panel() {
+  $('#who').innerHTML = esc(yo.nombre) + '<br>' + (esExperto() ? 'Experto PRL' : 'Supervisor');
+  var tabs = esExperto()
+    ? [['enviar', 'Enviar inducción'], ['cumplimiento', 'Cumplimiento'], ['equipo', 'Equipo'], ['config', 'Configuración'], ['cuenta', 'Cuenta']]
+    : [['enviar', 'Enviar inducción'], ['cumplimiento', 'Mis inducciones'], ['cuenta', 'Cuenta']];
+  var nav = $('#nav'); nav.hidden = false;
+  nav.innerHTML = tabs.map(function (t) { return '<button data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('');
+  nav.querySelectorAll('button').forEach(function (b) { b.onclick = function () { ir(b.dataset.t); }; });
+  ir('enviar');
+}
+function ir(t) {
+  tab = t;
+  document.querySelectorAll('#nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); });
+  ({ enviar: vEnviar, cumplimiento: vCumplimiento, equipo: vEquipo, config: vConfig, cuenta: vCuenta })[t]();
+  scrollTo(0, 0);
+}
+function cargando(t) { app.innerHTML = '<p class="loading">' + esc(t || 'Cargando…') + '</p>'; }
+function fallo(e) { app.innerHTML = '<div class="card"><p class="err">' + esc(errMsg(e)) + '</p></div>'; }
+
+/* ---- Enviar inducción ---- */
+function vEnviar() {
+  var emps = empresas;
+  if (!emps.length) {
+    app.innerHTML = '<div class="card"><h2>Enviar inducción</h2><p>' + (esExperto() ? 'Primero agrega razones sociales e instalaciones en <b>Configuración</b>.' : 'Aún no tienes instalaciones asignadas. Pídeselo a tu experto en prevención.') + '</p></div>';
+    return;
+  }
+  var opts = function (e) { return e.instalaciones.map(function (i) { return '<option value="' + esc(i.id) + '">' + esc(i.nombre) + '</option>'; }).join(''); };
+  app.innerHTML = '<div class="card"><h2>Enviar inducción</h2><p class="sub">La persona trabajadora recibe un link para ver los videos y rendir la prueba desde su celular.</p>' +
+    '<div class="grid"><div><label for="sE">Razón social</label><select id="sE">' + emps.map(function (e, k) { return '<option value="' + k + '">' + esc(e.nombre) + '</option>'; }).join('') + '</select></div>' +
+    '<div><label for="sI">Instalación</label><select id="sI">' + opts(emps[0]) + '</select></div>' +
+    '<div><label for="sN">Nombre de la persona trabajadora</label><input id="sN" autocomplete="off"></div>' +
+    '<div><label for="sC">Correo</label><input id="sC" type="email" placeholder="Recibe el link automáticamente"></div>' +
+    '<div><label for="sT">Teléfono (WhatsApp)</label><input id="sT" type="tel" placeholder="+56 9 1234 5678"></div></div>' +
+    '<p class="hint" style="margin-top:10px">Ingresa al menos el correo o el teléfono.</p>' +
+    '<div class="err" id="sErr"></div><div class="row"><button class="btn pri full" id="sB">Generar y enviar</button></div><div id="sOut"></div></div>';
+  $('#sE').onchange = function (e) { $('#sI').innerHTML = opts(emps[+e.target.value]); };
+  $('#sB').onclick = function () {
+    var b = this, correo = $('#sC').value.trim().toLowerCase(), tel = $('#sT').value.trim();
+    $('#sErr').textContent = ''; $('#sOut').innerHTML = '';
+    if (correo && !/^\S+@\S+\.\S+$/.test(correo)) { $('#sErr').textContent = 'El correo no es válido.'; return; }
+    if (!correo && !telWa(tel)) { $('#sErr').textContent = 'Ingresa el correo o un teléfono válido.'; return; }
+    busy(b, true, correo ? 'Enviando…' : 'Generando…');
+    api('crearLink', { appUrl: appUrl(), datos: { instalacionId: $('#sI').value, trabajador: $('#sN').value, correo: correo, telefono: tel } })
+      .then(function (r) {
+        var w = telWa(tel);
+        $('#sOut').innerHTML = '<h3>Link generado</h3>' +
+          (correo ? (r.correoEnviado === 'SI' ? '<p class="okm">✓ Correo enviado a ' + esc(correo) + '</p>' : '<p class="err">No se pudo enviar el correo (' + esc(r.correoEnviado) + '). Usa WhatsApp o copia el mensaje.</p>') : '') +
+          '<div class="linkbox" id="sUrl"></div><div class="row">' +
+          (w ? '<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/' + w + '?text=' + encodeURIComponent(r.mensaje) + '">Enviar por WhatsApp</a>' : '') +
+          '<button class="btn" id="sCp">Copiar mensaje</button><button class="btn" id="sNv">Otra persona</button></div>';
+        $('#sUrl').textContent = r.url;
+        $('#sCp').onclick = function () { copiar(r.mensaje); };
+        $('#sNv').onclick = vEnviar;
+        b.hidden = true;
+      }).catch(function (er) { $('#sErr').textContent = errMsg(er); busy(b, false); });
+  };
+}
+
+/* ---- Cumplimiento / Mis inducciones ---- */
+var D = null, ajustesCache = null;
+function vCumplimiento() {
+  cargando('Cargando inducciones…');
+  api('datos').then(function (d) {
+    if (tab !== 'cumplimiento') return;
+    D = d;
+    var emps = d.links.map(function (l) { return l.empresa; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; }).sort();
+    app.innerHTML = '<div class="card"><h2>' + (esExperto() ? 'Cumplimiento de la inducción' : 'Mis inducciones') + '</h2>' +
+      '<div class="grid g2"><div><label for="fE">Razón social</label><select id="fE"><option value="">Todas</option>' + emps.map(function (e) { return '<option>' + esc(e) + '</option>'; }).join('') + '</select></div>' +
+      '<div><label for="fI">Instalación</label><select id="fI"><option value="">Todas</option></select></div>' +
+      '<div><label for="fS">Estado</label><select id="fS"><option value="">Todos</option><option>Aprobado</option><option>Pendiente</option><option>Reprobado</option></select></div>' +
+      '<div><label for="fD">Enviadas desde</label><input id="fD" type="date"></div>' +
+      '<div><label for="fH">Hasta</label><input id="fH" type="date"></div>' +
+      '<div><label for="fQ">Persona</label><input id="fQ" type="search" placeholder="Nombre o RUT"></div></div>' +
+      (esExperto() ? '<div class="row"><button class="btn pri" id="xPdf">Informe PDF</button><button class="btn" id="xXls">Informe Excel</button><button class="btn" id="xMail">Enviar resumen por correo ahora</button></div>' : '') +
+      '</div><div class="kpis" id="k"></div><div class="card" id="tInst"></div><div class="card"><h3 style="margin-top:0">Personas</h3><div class="list" id="tPer"></div></div>';
+    var llenarInst = function () {
+      var e = $('#fE').value;
+      var ins = d.links.filter(function (l) { return !e || l.empresa === e; }).map(function (l) { return l.instalacion; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).sort();
+      $('#fI').innerHTML = '<option value="">Todas</option>' + ins.map(function (i) { return '<option>' + esc(i) + '</option>'; }).join('');
+    };
+    var actual = null;
+    var calcular = function () {
+      var e = $('#fE').value, i = $('#fI').value, s = $('#fS').value, q = $('#fQ').value.trim().toLowerCase(), de = $('#fD').value, ha = $('#fH').value;
+      var ls = d.links.filter(function (l) {
+        var f = fmtFecha(l.creado).split('-').reverse().join('-');
+        return (!e || l.empresa === e) && (!i || l.instalacion === i) && (!de || f >= de) && (!ha || f <= ha);
+      });
+      var c0 = calcularCumplimiento(ls, d.resultados);
+      if (s || q) {
+        var ids = c0.personas.filter(function (p) { return (!s || p.estado === s) && (!q || (p.nombre + ' ' + p.rut).toLowerCase().indexOf(q) >= 0); }).map(function (p) { return p.linkId; });
+        ls = ls.filter(function (l) { return ids.indexOf(l.id) >= 0; });
+        c0 = calcularCumplimiento(ls, d.resultados);
+      }
+      var filtro = [e && 'Razón social: ' + e, i && 'Instalación: ' + i, s && 'Estado: ' + s, de && 'Desde: ' + de, ha && 'Hasta: ' + ha, q && 'Persona: ' + q].filter(Boolean).join(' · ');
+      actual = { c: c0, filtro: filtro };
+      return actual;
+    };
+    var pinta = function () {
+      var c = calcular().c, t = c.total;
+      $('#k').innerHTML = [[t.cumplimiento + '%', 'Cumplimiento', 'main'], [t.enviados, 'Enviadas'], [t.aprobados, 'Aprobadas'], [t.pendientes, 'Pendientes'], [t.reprobados, 'Reprobadas']]
+        .map(function (k) { return '<div class="kpi ' + (k[2] || '') + '"><b>' + esc(k[0]) + '</b><span>' + k[1] + '</span></div>'; }).join('');
+      var grupo = function (titulo, filas, conEmpresa) {
+        return '<h3 style="margin-top:0">' + titulo + '</h3><div class="list">' + filas.map(function (x) {
+          return '<div class="it"><div class="top"><b>' + esc(conEmpresa ? x.instalacion : x.empresa) + '</b><b>' + x.cumplimiento + '%</b></div>' +
+            '<div class="meta">' + (conEmpresa ? esc(x.empresa) + ' · ' : '') + x.aprobados + ' de ' + x.enviados + ' aprobadas · ' + x.pendientes + ' pendientes · ' + x.reprobados + ' reprobadas</div>' +
+            '<div class="meter" style="margin-top:6px"><i style="width:' + x.cumplimiento + '%"></i></div></div>';
+        }).join('') + '</div>';
+      };
+      $('#tInst').innerHTML = c.porInstalacion.length
+        ? (c.porEmpresa.length > 1 ? grupo('Por razón social', c.porEmpresa, false) + '<div style="height:14px"></div>' : '') + grupo('Por instalación', c.porInstalacion, true)
+        : '<p class="hint" style="margin:0">No hay inducciones con estos filtros.</p>';
+      $('#tPer').innerHTML = c.personas.length ? c.personas.slice(0, 300).map(function (p, k) {
+        return '<div class="it"><div class="top"><b>' + esc(p.nombre) + '</b><span class="tag ' + p.estado + '">' + p.estado + (p.pct != null ? ' ' + p.pct + '%' : '') + '</span></div>' +
+          '<div class="meta">' + (p.rut ? 'RUT ' + esc(p.rut) + ' · ' : '') + (p.cargo ? esc(p.cargo) + ' · ' : '') + esc(p.empresa) + ' · ' + esc(p.instalacion) + '</div>' +
+          '<div class="meta">Enviada ' + esc(fmtFecha(p.enviado)) + (p.fecha ? ' · Rendida ' + esc(fmtFecha(p.fecha, true)) : '') + ' · Sup. ' + esc(p.supervisor) + (p.intentos > 1 ? ' · ' + p.intentos + ' intentos' : '') + '</div>' +
+          '<div class="row" style="margin-top:8px">' + (p.resultado && esExperto() ? '<button class="btn sm" data-cert="' + k + '">Certificado PDF</button>' : '') +
+          (p.estado !== 'Aprobado' ? '<button class="btn sm" data-re="' + k + '">Reenviar link</button>' : '') + '</div></div>';
+      }).join('') + (c.personas.length > 300 ? '<p class="hint">Se muestran 300 de ' + c.personas.length + '. Usa los filtros o descarga el informe.</p>' : '') : '<p class="hint">No hay personas con estos filtros.</p>';
+      $('#tPer').querySelectorAll('[data-cert]').forEach(function (b) { b.onclick = function () { certificado(c.personas[+b.dataset.cert].resultado, b); }; });
+      $('#tPer').querySelectorAll('[data-re]').forEach(function (b) { b.onclick = function () { reenviar(c.personas[+b.dataset.re], b); }; });
+    };
+    $('#fE').onchange = function () { llenarInst(); pinta(); };
+    ['fI', 'fS', 'fD', 'fH'].forEach(function (id) { $('#' + id).onchange = pinta; });
+    $('#fQ').oninput = pinta;
+    llenarInst(); pinta();
+    if (esExperto()) {
+      var nombreArch = function () { return 'Cumplimiento inducción DS44 ' + fmtFecha(new Date()); };
+      $('#xPdf').onclick = function () {
+        var b = this; busy(b, true, 'Generando…');
+        libsInformes().then(function () {
+          var doc = informePDF(window.jspdf.jsPDF, autoTableFn, actual.c, { filtro: actual.filtro });
+          descargar(nombreArch() + '.pdf', doc.output('blob')); busy(b, false);
+        }).catch(function (e) { toast(errMsg(e)); busy(b, false); });
+      };
+      $('#xXls').onclick = function () {
+        var b = this; busy(b, true, 'Generando…');
+        libsInformes().then(function () {
+          var out = XLSX.write(informeExcel(XLSX, actual.c), { bookType: 'xlsx', type: 'array' });
+          descargar(nombreArch() + '.xlsx', new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); busy(b, false);
+        }).catch(function (e) { toast(errMsg(e)); busy(b, false); });
+      };
+      $('#xMail').onclick = function () {
+        var b = this; busy(b, true, 'Enviando…');
+        api('resumenAhora').then(function (r) { toast('Resumen enviado a ' + r.destinos + ' correo(s).'); busy(b, false); })
+          .catch(function (e) { toast('No se pudo enviar: ' + errMsg(e)); busy(b, false); });
+      };
+    }
+  }).catch(fallo);
+}
+function certificado(r, b) {
+  busy(b, true, 'Generando…');
+  var aj = ajustesCache ? Promise.resolve(ajustesCache) : api('config').then(function (x) { ajustesCache = x.ajustes || {}; return ajustesCache; });
+  Promise.all([libsInformes(), aj]).then(function (x) {
+    var doc = certificadoPDF(window.jspdf.jsPDF, r, x[1]);
+    descargar('Certificado DS44 - ' + r.nombre + ' - ' + r.rut + '.pdf', doc.output('blob')); busy(b, false);
+  }).catch(function (e) { toast(errMsg(e)); busy(b, false); });
+}
+function reenviar(p, b) {
+  var l = D.links.filter(function (x) { return x.id === p.linkId; })[0]; if (!l) return;
+  var url = appUrl() + '?i=' + l.codigo;
+  var msg = 'Hola' + (l.trabajador ? ' ' + l.trabajador : '') + ', recuerda realizar tu inducción de seguridad (D.S. N°44) de ' + l.empresa + ' (' + l.instalacion + '): ' + url;
+  var w = telWa(l.telefono);
+  var box = document.createElement('div'); box.className = 'row';
+  box.innerHTML = (w ? '<a class="btn sm wa" target="_blank" rel="noopener" href="https://wa.me/' + w + '?text=' + encodeURIComponent(msg) + '">WhatsApp</a>' : '') +
+    (l.correo ? '<button class="btn sm" data-m>Reenviar correo</button>' : '') + '<button class="btn sm" data-c>Copiar mensaje</button>';
+  b.parentNode.replaceWith(box);
+  box.querySelector('[data-c]').onclick = function () { copiar(msg); };
+  var bm = box.querySelector('[data-m]');
+  if (bm) bm.onclick = function () {
+    busy(bm, true, 'Enviando…');
+    api('reenviarCorreo', { linkId: l.id, appUrl: appUrl() }).then(function () { toast('Correo reenviado'); busy(bm, false); })
+      .catch(function (e) { toast(errMsg(e)); busy(bm, false); });
+  };
+}
+
+/* ---- Equipo (experto) ---- */
+function vEquipo() {
+  cargando('Cargando equipo…');
+  api('equipo').then(function (x) {
+    if (tab !== 'equipo') return;
+    var us = x.usuarios, emps = x.empresas;
+    var invit = 'Hola, crea tu cuenta de supervisor para enviar inducciones de seguridad en ' + appUrl() + ' (elige "Supervisor/a"). Te aprobaré apenas te registres.';
+    app.innerHTML = '<div class="card"><h2>Equipo</h2><p class="sub">Supervisores y expertos que crearon su cuenta. Apruébalos y define qué instalaciones puede usar cada supervisor.</p>' +
+      '<div class="row" style="margin-top:0"><a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(invit) + '">Invitar por WhatsApp</a><button class="btn sm" id="cpInv">Copiar invitación</button></div>' +
+      (us.length ? '<div class="list">' + us.map(function (u) {
+        return '<div class="it" data-id="' + esc(u.id) + '"><div class="top"><b>' + esc(u.nombre) + '</b><span class="tag ' + esc(u.estado) + '">' + esc(u.estado) + '</span></div>' +
+          '<div class="meta">' + esc(u.correo) + (u.telefono ? ' · ' + esc(u.telefono) : '') + (u.registro ? ' · Reg. ' + esc(u.registro) : '') + '</div>' +
+          '<div class="grid" style="margin-top:4px"><div><label>Perfil</label><select data-rol><option value="supervisor"' + (u.rol === 'supervisor' ? ' selected' : '') + '>Supervisor</option><option value="experto"' + (u.rol === 'experto' ? ' selected' : '') + '>Experto PRL</option></select></div></div>' +
+          (u.rol === 'supervisor' ? '<details><summary>Instalaciones: ' + (u.todas ? 'todas' : u.instalaciones.length + ' asignadas') + '</summary>' +
+            '<label class="chk"><input type="checkbox" data-todas' + (u.todas ? ' checked' : '') + '> Todas las instalaciones</label>' +
+            emps.map(function (e) { return '<div class="meta" style="margin-top:8px">' + esc(e.nombre) + '</div>' + e.instalaciones.map(function (i) { return '<label class="chk"><input type="checkbox" data-inst="' + esc(i.id) + '"' + (u.todas || u.instalaciones.indexOf(i.id) >= 0 ? ' checked' : '') + (u.todas ? ' disabled' : '') + '> ' + esc(i.nombre) + '</label>'; }).join(''); }).join('') +
+            '<div class="row"><button class="btn sm" data-gi>Guardar instalaciones</button></div></details>' : '') +
+          '<div class="row" style="margin-top:8px">' + (u.estado === 'activo' ? '<button class="btn sm" data-e="suspendido">Suspender</button>' : '<button class="btn sm pri" data-e="activo">' + (u.estado === 'pendiente' ? 'Aprobar' : 'Reactivar') + '</button>') + '</div></div>';
+      }).join('') + '</div>' : '<p class="hint" style="margin-top:12px">Aún no hay otras cuentas. Comparte la invitación con tus supervisores.</p>') + '</div>';
+    $('#cpInv').onclick = function () { copiar(invit); };
+    app.querySelectorAll('.it[data-id]').forEach(function (it) {
+      var id = it.dataset.id;
+      var guardar = function (cambios, b) {
+        busy(b, true, '…');
+        api('equipoGuardar', Object.assign({ id: id }, cambios)).then(function () { toast('Guardado'); vEquipo(); })
+          .catch(function (e) { toast(errMsg(e)); busy(b, false); });
+      };
+      var be = it.querySelector('[data-e]'); be.onclick = function () { guardar({ estado: be.dataset.e }, be); };
+      var sr = it.querySelector('[data-rol]'); sr.onchange = function () { guardar({ rol: sr.value }, null); };
+      var todas = it.querySelector('[data-todas]');
+      if (todas) {
+        todas.onchange = function () { it.querySelectorAll('[data-inst]').forEach(function (c) { c.disabled = todas.checked; if (todas.checked) c.checked = true; }); };
+        it.querySelector('[data-gi]').onclick = function () {
+          var sel = [].map.call(it.querySelectorAll('[data-inst]:checked'), function (c) { return c.dataset.inst; });
+          guardar({ todas: todas.checked, instalaciones: todas.checked ? [] : sel }, this);
+        };
+      }
+    });
+  }).catch(fallo);
+}
+
+/* ---- Configuración (experto) ---- */
+function bloques(s) { return s.split(/\n\s*\n/).map(function (b) { return b.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }).filter(function (b) { return b.length; }); }
+function vConfig() {
+  cargando('Cargando configuración…');
+  api('config').then(function (x) {
+    if (tab !== 'config') return;
+    var aj = x.ajustes || {};
+    ajustesCache = aj;
+    app.innerHTML = '<div class="card"><h2>Configuración</h2><p class="sub">Aplica a todas las inducciones que se envíen desde ahora.</p>' +
+      '<h3>Razones sociales e instalaciones</h3><p class="hint">Primera línea: la razón social. Debajo, una instalación por línea. Deja una línea en blanco entre razones sociales. Lo que borres queda desactivado (el historial se conserva).</p>' +
+      '<textarea id="cEmp" style="min-height:260px">' + esc(x.empresas.map(function (e) { return [e.nombre].concat(e.instalaciones.map(function (i) { return i.nombre; })).join('\n'); }).join('\n\n')) + '</textarea>' +
+      '<h3>Videos (YouTube)</h3><p class="hint">Uno por línea: <b>Título | link de YouTube</b>. Los videos deben ser públicos o no listados y permitir inserción.</p>' +
+      '<textarea id="cVid">' + esc(x.videos.map(function (v) { return v.t + ' | ' + v.u; }).join('\n')) + '</textarea>' +
+      '<h3>Preguntas de la prueba</h3><p class="hint">Primera línea: la pregunta. Debajo, una alternativa por línea; marca la correcta con <b>*</b> al inicio. Línea en blanco entre preguntas.</p>' +
+      '<textarea id="cPre" style="min-height:320px">' + esc(x.preguntas.map(function (q) { return [q.p].concat(q.o.map(function (o, j) { return (j === q.c ? '*' : '') + o; })).join('\n'); }).join('\n\n')) + '</textarea>' +
+      '<h3>Aprobación, certificado e informes</h3><div class="grid">' +
+      '<div><label for="cMin">Porcentaje mínimo de aprobación</label><input id="cMin" type="number" min="1" max="100" value="' + esc(aj.minimo || 80) + '"></div>' +
+      '<div><label for="cFn">Nombre que firma el certificado</label><input id="cFn" value="' + esc(aj.firma_nombre || '') + '" placeholder="' + esc(yo.nombre) + '"></div>' +
+      '<div><label for="cFr">N° registro SEREMI</label><input id="cFr" value="' + esc(aj.firma_registro || yo.registro || '') + '"></div></div>' +
+      '<label for="cRes">Otros correos que reciben el resumen semanal (separados por coma)</label><input id="cRes" value="' + esc(aj.correos_resumen || '') + '" placeholder="gerencia@empresa.cl, rrhh@empresa.cl">' +
+      '<p class="hint">Los expertos activos siempre reciben el resumen semanal (lunes 8:00) y el certificado de cada persona que aprueba.</p>' +
+      '<label class="chk"><input type="checkbox" id="cCt"' + (aj.cert_trabajador !== false ? ' checked' : '') + '> Enviar copia del certificado a la persona trabajadora (si dejó su correo)</label>' +
+      '<div class="err" id="cE"></div><div class="row"><button class="btn pri full" id="cB">Guardar configuración</button></div></div>';
+    $('#cB').onclick = function () {
+      var err = '';
+      var emps = bloques($('#cEmp').value).map(function (b) { return { nombre: b[0], instalaciones: b.slice(1) }; });
+      if (emps.some(function (e) { return !e.instalaciones.length; })) err = 'Cada razón social necesita al menos una instalación debajo.';
+      var videos = $('#cVid').value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean).map(function (l) { var p = l.split('|'); return { t: p[0].trim(), u: p.slice(1).join('|').trim() }; });
+      if (!err && videos.some(function (v) { return v.u && !/^https:\/\//.test(v.u); })) err = 'Los links de video deben empezar con https://';
+      var preguntas = bloques($('#cPre').value).map(function (b, i) {
+        var k = -1, o = b.slice(1).map(function (z, j) { if (/^\*/.test(z)) k = j; return z.replace(/^\*\s*/, ''); });
+        if (!err && (o.length < 2 || k < 0)) err = 'Revisa la pregunta ' + (i + 1) + ': necesita al menos 2 alternativas y una marcada con *.';
+        return { p: b[0], o: o, c: k };
+      });
+      if (!err && !preguntas.length) err = 'Agrega al menos una pregunta.';
+      if (err) { $('#cE').textContent = err; return; }
+      $('#cE').textContent = '';
+      var b = this; busy(b, true, 'Guardando…');
+      api('guardarConfig', { config: { empresas: emps, videos: videos, preguntas: preguntas, minimo: +$('#cMin').value || 80, firma_nombre: $('#cFn').value.trim(), firma_registro: $('#cFr').value.trim(), correos_resumen: $('#cRes').value.trim(), cert_trabajador: $('#cCt').checked } })
+        .then(function () { ajustesCache = null; return api('yo'); })
+        .then(function (r) { empresas = r.empresas; toast('Configuración guardada'); busy(b, false); })
+        .catch(function (e) { $('#cE').textContent = errMsg(e); busy(b, false); });
+    };
+  }).catch(fallo);
+}
+
+/* ---- Cuenta ---- */
+function vCuenta() {
+  app.innerHTML = '<div class="card"><h2>Mi cuenta</h2><p>' + esc(yo.nombre) + '<br><span class="meta">' + esc(yo.correo) + (yo.telefono ? ' · ' + esc(yo.telefono) : '') + '</span></p>' +
+    '<details><summary>Cambiar contraseña</summary><label for="pN">Nueva contraseña (mínimo 8 caracteres)</label><input id="pN" type="password" autocomplete="new-password"><div class="err" id="pE"></div><div class="row"><button class="btn" id="pB">Cambiar</button></div></details>' +
+    (instalarEvt ? '<div class="row"><button class="btn full" id="inst">Instalar la app en este equipo</button></div>' : '') +
+    '<div class="row"><button class="btn peligro full" id="out">Cerrar sesión</button></div></div>';
+  if ($('#inst')) $('#inst').onclick = function () { instalarEvt.prompt(); instalarEvt = null; this.remove(); };
+  $('#pB').onclick = function () {
+    var b = this; busy(b, true);
+    api('cambiarClave', { nueva: $('#pN').value }).then(function () { toast('Contraseña cambiada'); $('#pN').value = ''; $('#pE').textContent = ''; busy(b, false); })
+      .catch(function (e) { $('#pE').textContent = errMsg(e); busy(b, false); });
+  };
+  $('#out').onclick = function () { api('salir').catch(function () {}); token = null; yo = null; LS.set('ind44_tk', null); vAcceso('ingresar'); };
+}
+
+/* ================= PERSONA TRABAJADORA ================= */
+var ind = null, tw = { step: 0, d: {}, prog: [], resp: [], res: null };
+function iniciarTrabajador() {
+  $('#nav').hidden = true;
+  cargando('Cargando tu inducción…');
+  api('induccion', { codigo: CODIGO }).then(function (r) {
+    ind = r;
+    if (!ind) { app.innerHTML = '<div class="card narrow"><h2>Link no válido</h2><p>Este link no existe o ya no está activo. Pide uno nuevo a tu supervisor.</p></div>'; return; }
+    tw.d = { nombre: ind.trabajador || '', correo: ind.correo || '', telefono: ind.telefono || '' };
+    tw.prog = ind.videos.map(function () { return { seg: 0, pct: 0, visto: false }; });
+    tw.resp = ind.preguntas.map(function () { return null; });
+    pasoT();
+  }).catch(function (e) { app.innerHTML = '<div class="card narrow"><h2>No se pudo cargar</h2><p>' + esc(errMsg(e)) + '</p></div>'; });
+}
+function pasoT() {
+  pararPlayer();
+  var names = ['Datos', 'Videos', 'Prueba', 'Resultado'];
+  app.innerHTML = '<div class="card"><ol class="steps">' + names.map(function (n, i) { return '<li class="' + (i === tw.step ? 'on' : i < tw.step ? 'done' : '') + '">' + (i + 1) + '. ' + n + '</li>'; }).join('') + '</ol><div id="tb"></div></div>';
+  [tDatos, tVideos, tPrueba, tRes][tw.step]();
+  scrollTo(0, 0);
+}
+function tDatos() {
+  $('#tb').innerHTML = '<h2>Inducción de seguridad</h2><p class="sub">Razón social: <b id="xE"></b><br>Instalación: <b id="xI"></b></p>' +
+    '<div class="grid"><div><label for="tN">Nombre completo</label><input id="tN" autocomplete="name"></div>' +
+    '<div><label for="tR">RUT</label><input id="tR" placeholder="12.345.678-9"></div>' +
+    '<div><label for="tC">Cargo</label><input id="tC"></div>' +
+    '<div><label for="tM">Correo (para recibir tu certificado)</label><input id="tM" type="email" autocomplete="email"></div>' +
+    '<div><label for="tF">Teléfono</label><input id="tF" type="tel" autocomplete="tel"></div></div>' +
+    '<div class="err" id="tE"></div><div class="row"><button class="btn pri full" id="tB">Continuar</button></div>';
+  $('#xE').textContent = ind.empresa; $('#xI').textContent = ind.instalacion;
+  var f = { tN: 'nombre', tR: 'rut', tC: 'cargo', tM: 'correo', tF: 'telefono' };
+  Object.keys(f).forEach(function (k) { $('#' + k).value = tw.d[f[k]] || ''; });
+  $('#tB').onclick = function () {
+    Object.keys(f).forEach(function (k) { tw.d[f[k]] = $('#' + k).value.trim(); });
+    var d = tw.d, e = !d.nombre ? 'Escribe tu nombre completo.' : !rutOK(d.rut) ? 'El RUT no es válido.' : !d.cargo ? 'Indica tu cargo.' : (d.correo && !/^\S+@\S+\.\S+$/.test(d.correo)) ? 'Revisa tu correo.' : '';
+    if (e) { $('#tE').textContent = e; return; }
+    tw.step = ind.videos.length ? 1 : 2; pasoT();
+  };
+}
+/* videos con control de reproducción (YouTube IFrame API) */
+var ytCargado = false, player = null, timer = null, actual = -1;
+function ytId(u) { var m = String(u).match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/); return m ? m[1] : ''; }
+function pararPlayer() { clearInterval(timer); timer = null; if (player && player.destroy) try { player.destroy(); } catch (e) {} player = null; actual = -1; }
+function tVideos() {
+  if (!ytCargado) { ytCargado = true; cargarScript('https://www.youtube.com/iframe_api').catch(function () {}); }
+  var todos = tw.prog.every(function (p) { return p.visto; });
+  $('#tb').innerHTML = '<h2>Videos de inducción</h2><p class="sub">Mira cada video completo. Se marca como visto al reproducir al menos el 90%. Puedes verlos las veces que quieras.</p>' +
+    ind.videos.map(function (v, i) {
+      var p = tw.prog[i];
+      return '<div class="vid"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><b>' + (i + 1) + '. ' + esc(v.t) + '</b>' +
+        (p.visto ? '<span class="tag Aprobado">Visto ✓</span>' : '<button class="btn sm' + (actual === i ? '' : ' pri') + '" data-v="' + i + '">' + (actual === i ? 'Reproduciendo…' : 'Ver video') + '</button>') + '</div>' +
+        '<div class="prog"><i id="pg' + i + '" style="width:' + Math.round(p.pct * 100) + '%"></i></div><div id="pl' + i + '"></div></div>';
+    }).join('') +
+    '<div class="row"><button class="btn" id="tA">Volver</button><button class="btn pri" id="tB"' + (todos ? '' : ' disabled') + '>Ir a la prueba</button></div>';
+  $('#tA').onclick = function () { tw.step = 0; pasoT(); };
+  $('#tB').onclick = function () { tw.step = 2; pasoT(); };
+  app.querySelectorAll('[data-v]').forEach(function (b) { b.onclick = function () { verVideo(+b.dataset.v); }; });
+}
+function marcarVisto(i) { tw.prog[i].visto = true; tw.prog[i].pct = 1; pararPlayer(); tVideos(); }
+function respaldo(i, motivo) {
+  var v = ind.videos[i]; pararPlayer();
+  $('#pl' + i).innerHTML = '<p class="hint" style="margin-top:10px">' + esc(motivo) + '</p><div class="row">' + (/^https:\/\//.test(v.u) ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(v.u) + '">Abrir en YouTube</a>' : '') + '<button class="btn" id="mv' + i + '">Ya lo vi completo</button></div>';
+  $('#mv' + i).onclick = function () { marcarVisto(i); };
+}
+function verVideo(i) {
+  pararPlayer(); actual = i; tVideos();
+  var id = ytId(ind.videos[i].u);
+  if (!id) { respaldo(i, 'Este video aún no tiene link. Avísale a tu supervisor.'); return; }
+  var intentos = 0;
+  (function esperar() {
+    if (window.YT && YT.Player) return crear();
+    if (++intentos > 40) return respaldo(i, 'No se pudo cargar el reproductor.');
+    setTimeout(esperar, 250);
+  })();
+  function crear() {
+    if (actual !== i) return;
+    $('#pl' + i).innerHTML = '<div class="player"><div id="yt"></div></div>';
+    player = new YT.Player('yt', { videoId: id, playerVars: { rel: 0, playsinline: 1, modestbranding: 1, autoplay: 1 },
+      events: { onError: function () { respaldo(i, 'Este video no se puede reproducir dentro de la app.'); } } });
+    timer = setInterval(function () {
+      if (!player || !player.getPlayerState || player.getPlayerState() !== 1) return;
+      var dur = player.getDuration(); if (!dur) return;
+      var p = tw.prog[i]; p.seg += player.getPlaybackRate ? player.getPlaybackRate() : 1;
+      p.pct = Math.min(1, p.seg / dur);
+      var g = $('#pg' + i); if (g) g.style.width = Math.round(p.pct * 100) + '%';
+      if (p.pct >= 0.9) marcarVisto(i);
+    }, 1000);
+  }
+}
+function tPrueba() {
+  $('#tb').innerHTML = '<h2>Prueba de toma de conocimiento</h2><p class="sub">Para aprobar necesitas ' + esc(ind.minimo) + '% o más.</p>' +
+    ind.preguntas.map(function (q, i) { return '<div class="q"><p>' + (i + 1) + '. ' + esc(q.p) + '</p>' + q.o.map(function (o, j) { return '<label class="opt"><input type="radio" name="q' + i + '" value="' + j + '"' + (tw.resp[i] === j ? ' checked' : '') + '><span>' + esc(o) + '</span></label>'; }).join('') + '</div>'; }).join('') +
+    '<div class="err" id="tE"></div><div class="row"><button class="btn" id="tA">Volver</button><button class="btn pri" id="tB">Enviar respuestas</button></div>';
+  app.querySelectorAll('input[type=radio]').forEach(function (r) { r.onchange = function () { tw.resp[+r.name.slice(1)] = +r.value; }; });
+  $('#tA').onclick = function () { tw.step = ind.videos.length ? 1 : 0; pasoT(); };
+  $('#tB').onclick = function () {
+    if (tw.resp.some(function (r) { return r === null; })) { $('#tE').textContent = 'Responde todas las preguntas.'; return; }
+    var b = this; busy(b, true, 'Enviando…');
+    api('enviarPrueba', { codigo: CODIGO, datos: tw.d, respuestas: tw.resp }).then(function (r) { tw.res = r; tw.step = 3; pasoT(); })
+      .catch(function (e) { $('#tE').textContent = errMsg(e); busy(b, false); });
+  };
+}
+function tRes() {
+  var r = tw.res;
+  $('#tb').innerHTML = '<div class="big" style="color:var(--' + (r.aprobado ? 'ok' : 'bad') + ')">' + esc(r.pct) + '%</div>' +
+    '<h2 style="margin-top:10px">' + (r.aprobado ? '¡Aprobaste la inducción!' : 'No alcanzaste el mínimo') + '</h2>' +
+    '<p>' + esc(r.buenas) + ' de ' + esc(r.total) + ' respuestas correctas (mínimo ' + esc(r.minimo) + '%).</p>' +
+    '<p>' + (r.aprobado ? 'El experto en prevención de riesgos recibió tu resultado y tu certificado.' + (tw.d.correo ? ' También te llegó una copia a tu correo.' : '') : 'Vuelve a ver los videos y rinde la prueba otra vez.') + '</p>' +
+    (r.aprobado ? '' : '<div class="row"><button class="btn pri full" id="tR">Volver a intentarlo</button></div>');
+  if (!r.aprobado) $('#tR').onclick = function () { tw.resp = ind.preguntas.map(function () { return null; }); tw.step = ind.videos.length ? 1 : 2; pasoT(); };
+}
+})();
+</script>
+</body>
+</html>
