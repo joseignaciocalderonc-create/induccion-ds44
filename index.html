@@ -9,6 +9,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Inducción DS44">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -123,6 +127,12 @@ input.mal{border-color:var(--bad);box-shadow:0 0 0 3px rgba(179,38,30,.12)}
 ol.pasos{list-style:none;counter-reset:p;margin:0;padding:0}
 ol.pasos li{counter-increment:p;position:relative;padding:8px 0 8px 42px;border-bottom:1px solid var(--line)}ol.pasos li:last-child{border-bottom:0}
 ol.pasos li::before{content:counter(p);position:absolute;left:0;top:7px;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font:700 13.5px/28px var(--f-tit);text-align:center}
+.alerta{display:flex;gap:12px;align-items:flex-start;margin-top:22px;padding:16px 18px;border-radius:var(--r);background:#fff4d6;border:2px solid #e0a100;color:#5c4000;font-size:15.5px;line-height:1.45;animation:latido 2.2s ease-in-out 3}
+.alerta-ico{flex:none;width:32px;font-size:26px;line-height:1;text-align:center}
+@keyframes latido{0%,100%{box-shadow:0 0 0 0 rgba(224,161,0,0)}50%{box-shadow:0 0 0 8px rgba(224,161,0,.25)}}
+.compromiso{margin-top:18px;padding:14px;border-radius:10px;background:#fff4d6;border:1px solid #f0d58c}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(15,20,30,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal .card{max-height:90vh;overflow:auto;width:100%}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .chip{font:600 13px var(--f-txt);min-height:36px;padding:6px 14px;border-radius:99px;border:1px solid var(--line2);background:#fff;color:#384152;cursor:pointer}
 .chip.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
@@ -149,7 +159,7 @@ ol.pasos li::before{content:counter(p);position:absolute;left:0;top:7px;width:28
   .btn{min-height:46px}
   .row>.btn:not(.sm){flex:1 1 auto}
 }
-@media(prefers-reduced-motion:reduce){.toast,.prog i,input,.btn{transition:none}}
+@media(prefers-reduced-motion:reduce){.toast,.prog i,input,.btn{transition:none}.alerta{animation:none}}
 </style>
 </head>
 <body>
@@ -168,13 +178,13 @@ ol.pasos li::before{content:counter(p);position:absolute;left:0;top:7px;width:28
    CONFIGURACIÓN: pega aquí la URL de tu servidor Apps Script
    (Implementar > Gestionar implementaciones > URL que termina en /exec)
    ============================================================ */
-var SERVIDOR = '';
+var SERVIDOR = 'https://script.google.com/macros/s/AKfycbzilapkCdq8jGAjRvWaUul59FCgx2PPbo3P82svsAdBnqroE99ICUutSsddQqptfA9G/exec';
 
 /* ===== CÓDIGO COMPARTIDO: marcas, cumplimiento, informes (PDF/Excel) y certificado ===== */
 var MARCAS = {
   'md-administracion': { nombre: 'Mujica & Docmac Administración', archivo: 'logo-md-administracion.png', color: '#0e2356', color2: '#858cb1', tinta: '#ffffff', oscuro: false },
   'md-seguridad':      { nombre: 'Mujica & Docmac Seguridad Integral', archivo: 'logo-md-seguridad.png', color: '#0e2356', color2: '#3e4346', tinta: '#ffffff', oscuro: false },
-  'md-aseo':           { nombre: 'Mujica & Docmac Servicios de Aseo', archivo: 'logo-md-aseo.png', color: '#0e2356', color2: '#858cb1', tinta: '#ffffff', oscuro: false },
+  'md-aseo':           { nombre: 'Mujica y Docmac Ltda.', archivo: 'logo-md-aseo.png', color: '#0e2356', color2: '#858cb1', tinta: '#ffffff', oscuro: false },
   'mdl':               { nombre: 'Ingeniería y Construcción MDL', archivo: 'logo-mdl.png', color: '#f59e00', color2: '#22262a', tinta: '#1b1d1f', oscuro: true },
   'lungo':             { nombre: 'Lungo Gastronomía', archivo: 'logo-lungo.png', color: '#1c1c1c', color2: '#b07a5a', tinta: '#ffffff', oscuro: false }
 };
@@ -508,7 +518,7 @@ function vAcceso(vista, aviso) {
       '<div class="err" id="aE">' + esc(aviso || '') + '</div>' +
       '<div class="row"><button class="btn pri full" id="aB">Ingresar</button></div>' +
       '<div class="row"><button class="btn full" id="aR">Crear cuenta</button></div>' +
-      '<div class="row"><button class="btn sm" id="aO" style="border:0;background:none;color:var(--sup)">Olvidé mi contraseña</button></div></div>';
+      '<div class="row" style="justify-content:space-between"><button class="btn sm" id="aO" style="border:0;background:none;color:var(--acc)">Olvidé mi contraseña</button>' + (instalada() ? '' : '<button class="btn sm" id="aI" style="border:0;background:none;color:var(--acc)">📲 Instalar en el celular</button>') + '</div></div>';
     var go = function () {
       var b = $('#aB'); busy(b, true, 'Ingresando…'); $('#aE').textContent = '';
       api('ingresar', { correo: $('#aC').value, pass: $('#aP').value }).then(function (r) { token = r.token; LS.set('ind44_tk', token); return entrar(); })
@@ -517,10 +527,11 @@ function vAcceso(vista, aviso) {
     $('#aB').onclick = go; $('#aP').onkeydown = function (e) { if (e.key === 'Enter') go(); };
     $('#aR').onclick = function () { vAcceso('registro'); };
     $('#aO').onclick = function () { vRecuperar($('#aC').value.trim()); };
+    if ($('#aI')) $('#aI').onclick = instalarApp;
     return;
   }
   app.innerHTML = '<div class="card narrow"><h2>Crear cuenta</h2>' +
-    '<label for="rRol">Soy</label><select id="rRol"><option value="supervisor">Supervisor/a</option><option value="experto">Experto/a en Prevención de Riesgos</option></select>' +
+    '<label for="rRol">Soy</label><select id="rRol"><option value="supervisor">Supervisor/a</option><option value="encargado">Encargado/a de Centro</option><option value="experto">Experto/a en Prevención de Riesgos</option></select>' +
     '<div id="rEmpBox"><label for="rEmp">Razón social a la que perteneces</label><select id="rEmp"><option value="">Cargando…</option></select></div>' +
     '<label for="rN">Nombre completo</label><input id="rN" autocomplete="name">' +
     '<label for="rC">Correo</label><input id="rC" type="email" autocomplete="email">' +
@@ -574,10 +585,26 @@ function vRecuperar(correo) {
   };
 }
 
+/* ================= INSTALAR EN EL CELULAR ================= */
+function esIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+function instalada() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+function instalarApp() {
+  if (instalada()) { toast('La app ya está instalada en este equipo.'); return; }
+  if (instalarEvt) { instalarEvt.prompt(); instalarEvt = null; return; }
+  var ios = esIOS();
+  var cuadro = document.createElement('div'); cuadro.className = 'modal';
+  cuadro.innerHTML = '<div class="card narrow" style="margin:0"><h2>Instalar la app</h2>' + (ios
+    ? '<p class="sub">En iPhone se instala desde <b>Safari</b>:</p><ol class="pasos"><li>Abre este link en <b>Safari</b> (si estás en otra app, toca "Abrir en Safari").</li><li>Toca el botón <b>Compartir</b> (cuadrado con flecha hacia arriba) en la barra de abajo.</li><li>Baja y toca <b>"Agregar a pantalla de inicio"</b>.</li><li>Toca <b>Agregar</b>. El ícono de Inducción DS44 queda junto a tus otras apps.</li></ol>'
+    : '<p class="sub">En Android se instala desde <b>Chrome</b>:</p><ol class="pasos"><li>Abre este link en <b>Chrome</b>.</li><li>Toca el menú <b>⋮</b> (tres puntos, arriba a la derecha).</li><li>Toca <b>"Instalar aplicación"</b> o <b>"Agregar a la pantalla principal"</b>.</li><li>Confirma con <b>Instalar</b>. El ícono de Inducción DS44 queda junto a tus otras apps.</li></ol>') +
+    '<div class="row"><button class="btn pri full" data-x>Entendido</button></div></div>';
+  document.body.appendChild(cuadro);
+  cuadro.onclick = function (e) { if (e.target === cuadro || e.target.hasAttribute('data-x')) cuadro.remove(); };
+}
+
 /* ================= PANEL ================= */
 function esExperto() { return yo && yo.rol === 'experto'; }
 function panel() {
-  $('#who').innerHTML = '<b>' + esc(yo.nombre) + '</b>' + (yo.admin ? 'Administrador' : esExperto() ? 'Experto en prevención' : 'Supervisor' + (yo.empresa ? ' · ' + esc(yo.empresa) : ''));
+  $('#who').innerHTML = '<b>' + esc(yo.nombre) + '</b>' + (yo.admin ? 'Administrador' : esExperto() ? 'Experto en prevención' : (yo.tipo || 'Supervisor') + (yo.empresa ? ' · ' + esc(yo.empresa) : ''));
   var tabs = yo.admin
     ? [['enviar', 'Enviar inducción'], ['cumplimiento', 'Cumplimiento'], ['equipo', 'Equipo'], ['config', 'Configuración'], ['cuenta', 'Cuenta']]
     : esExperto()
@@ -839,17 +866,27 @@ function vEquipo() {
         e.instalaciones.map(function (i) { return '<label class="chk"><input type="checkbox" data-ins value="' + esc(i.id) + '"' + (asig.indexOf(i.id) >= 0 ? ' checked' : '') + '> ' + esc(i.nombre) + '</label>'; }).join('') +
         '</div><div class="row" style="margin-top:6px"><button class="btn sm" data-gi>Guardar instalaciones</button></div></details>';
     };
+    var aprHtml = function (u) {
+      var asig = u.instalaciones || [];
+      return '<details style="margin-top:8px"><summary>Razones sociales e instalaciones a cargo: ' + (asig.length ? asig.length + ' instalación(es)' : 'ninguna asignada') + '</summary>' +
+        '<p class="hint" style="margin:4px 0">El experto ve todas las razones sociales. Aquí marcas de qué instalaciones es el APR a cargo: aparece en sus certificados y recibe el certificado de esas personas.</p>' +
+        emps.filter(function (e) { return e.instalaciones.length; }).map(function (e) {
+          return '<div class="rsgrupo"><label class="chk" style="font-weight:600"><input type="checkbox" data-rs> ' + esc(e.nombre) + '</label><div class="instchk" style="padding-left:30px">' +
+            e.instalaciones.map(function (i) { return '<label class="chk"><input type="checkbox" data-ins value="' + esc(i.id) + '"' + (asig.indexOf(i.id) >= 0 ? ' checked' : '') + '> ' + esc(i.nombre) + '</label>'; }).join('') + '</div></div>';
+        }).join('') +
+        '<div class="row" style="margin-top:6px"><button class="btn sm" data-gi>Guardar instalaciones</button></div></details>';
+    };
     var tarjeta = function (u) {
       return '<div class="it" data-id="' + esc(u.id) + '"><div class="top"><b>' + esc(u.nombre) + '</b><span class="tag ' + esc(u.estado) + '">' + esc(u.estado) + '</span></div>' +
         '<div class="meta">' + esc(u.correo) + (u.telefono ? ' · ' + esc(u.telefono) : '') + (u.registro ? ' · Reg. ' + esc(u.registro) : '') + '</div>' +
-        '<div class="grid g2" style="margin-top:2px"><div><label>Perfil</label><select data-rol><option value="supervisor"' + (u.rol === 'supervisor' ? ' selected' : '') + '>Supervisor</option><option value="experto"' + (u.rol === 'experto' ? ' selected' : '') + '>Experto en prevención</option></select></div>' +
+        '<div class="grid g2" style="margin-top:2px"><div><label>Perfil</label><select data-rol><option value="supervisor"' + (u.rol === 'supervisor' && !u.tipo ? ' selected' : '') + '>Supervisor</option><option value="encargado"' + (u.rol === 'supervisor' && u.tipo ? ' selected' : '') + '>Encargado de Centro</option><option value="experto"' + (u.rol === 'experto' ? ' selected' : '') + '>Experto en prevención</option></select></div>' +
         (u.rol === 'supervisor' ? '<div><label>Razón social</label><select data-emp>' + empOpts(u.empresaId) + '</select></div>' : '') + '</div>' +
-        (u.rol === 'supervisor' && u.empresaId ? instHtml(u) : '') +
+        (u.rol === 'supervisor' && u.empresaId ? instHtml(u) : '') + (u.rol === 'experto' ? aprHtml(u) : '') +
         '<div class="row" style="margin-top:10px">' + (u.estado === 'activo' ? '<button class="btn sm" data-e="suspendido">Suspender</button>' : '<button class="btn sm pri" data-e="activo">' + (u.estado === 'pendiente' ? 'Aprobar' : 'Reactivar') + '</button>') +
         '<button class="btn sm peligro" data-del>Eliminar</button></div></div>';
     };
     var sup = us.filter(function (u) { return u.rol === 'supervisor'; }), exp = us.filter(function (u) { return u.rol === 'experto'; });
-    app.innerHTML = '<div class="card"><h2>Equipo</h2><p class="sub">Como administrador, apruebas, suspendes o eliminas las cuentas. Cada supervisor queda asociado a su razón social (y, si quieres, a algunas de sus instalaciones): solo ve y envía inducciones de ellas, y recibe el certificado de esas personas. Los expertos ven todas las razones sociales.</p>' +
+    app.innerHTML = '<div class="card"><h2>Equipo</h2><p class="sub">Como administrador, apruebas, suspendes o eliminas las cuentas. Cada supervisor queda asociado a su razón social (y, si quieres, a algunas de sus instalaciones): solo ve y envía inducciones de ellas, y recibe el certificado de esas personas. Los encargados de centro tienen el mismo rol que los supervisores. Los expertos ven todas las razones sociales; a cada uno puedes asignarle las instalaciones de las que es APR a cargo.</p>' +
       '<div class="row" style="margin-top:0"><a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(invit) + '">Invitar supervisores por WhatsApp</a><button class="btn sm" id="cpInv">Copiar invitación</button></div></div>' +
       '<div class="card"><h3 style="margin-top:0">Supervisores (' + sup.length + ')</h3>' + (sup.length ? '<div class="list">' + sup.map(tarjeta).join('') + '</div>' : '<p class="hint">Aún no hay supervisores registrados.</p>') + '</div>' +
       '<div class="card"><h3 style="margin-top:0">Expertos en prevención (' + exp.length + ')</h3>' + (exp.length ? '<div class="list">' + exp.map(tarjeta).join('') + '</div>' : '<p class="hint">No hay otros expertos.</p>') + '</div>';
@@ -863,6 +900,11 @@ function vEquipo() {
       };
       var be = it.querySelector('[data-e]'); be.onclick = function () { guardar({ estado: be.dataset.e }, be); };
       var sr = it.querySelector('[data-rol]'); sr.onchange = function () { guardar({ rol: sr.value }, null); };
+      it.querySelectorAll('.rsgrupo').forEach(function (g) {
+        var rs = g.querySelector('[data-rs]'), hs = g.querySelectorAll('[data-ins]');
+        var sync = function () { var n = [].filter.call(hs, function (c) { return c.checked; }).length; rs.checked = n === hs.length; rs.indeterminate = n > 0 && n < hs.length; };
+        rs.onchange = function () { hs.forEach(function (c) { c.checked = rs.checked; }); }; hs.forEach(function (c) { c.onchange = sync; }); sync();
+      });
       var gi = it.querySelector('[data-gi]');
       if (gi) gi.onclick = function () { guardar({ instalaciones: [].map.call(it.querySelectorAll('[data-ins]:checked'), function (c) { return c.value; }) }, gi); };
       var se = it.querySelector('[data-emp]'); if (se) se.onchange = function () { guardar({ empresaId: se.value }, null); };
@@ -1033,9 +1075,9 @@ function vConfig() {
 function vCuenta() {
   app.innerHTML = '<div class="card"><h2>Mi cuenta</h2><p>' + esc(yo.nombre) + '<br><span class="meta">' + esc(yo.correo) + (yo.telefono ? ' · ' + esc(yo.telefono) : '') + '</span></p>' +
     '<details><summary>Cambiar contraseña</summary><label for="pN">Nueva contraseña (mínimo 8 caracteres)</label><input id="pN" type="password" autocomplete="new-password"><div class="err" id="pE"></div><div class="row"><button class="btn" id="pB">Cambiar</button></div></details>' +
-    (instalarEvt ? '<div class="row"><button class="btn full" id="inst">Instalar la app en este equipo</button></div>' : '') +
+    '<div class="row"><button class="btn full" id="inst">📲 Instalar la app en el celular</button></div>' +
     '<div class="row"><button class="btn peligro full" id="out">Cerrar sesión</button></div></div>';
-  if ($('#inst')) $('#inst').onclick = function () { instalarEvt.prompt(); instalarEvt = null; this.remove(); };
+  $('#inst').onclick = instalarApp;
   $('#pB').onclick = function () {
     var b = this; busy(b, true);
     api('cambiarClave', { nueva: $('#pN').value }).then(function () { toast('Contraseña cambiada'); $('#pN').value = ''; $('#pE').textContent = ''; busy(b, false); })
@@ -1109,7 +1151,7 @@ function pararPlayer() { clearInterval(timer); timer = null; if (player && playe
 function tVideos() {
   if (!ytCargado) { ytCargado = true; cargarScript('https://www.youtube.com/iframe_api').catch(function () {}); }
   var todos = tw.prog.every(function (p) { return p.visto; });
-  $('#tb').innerHTML = '<h2>Videos de inducción</h2><p class="sub">Mira cada video completo. Se marca como visto al reproducir al menos el 90%. Puedes verlos las veces que quieras.</p>' +
+  $('#tb').innerHTML = '<h2>Videos de inducción</h2><p class="sub">Mira cada video completo. Puedes verlos las veces que quieras.</p>' +
     ind.videos.map(function (v, i) {
       var p = tw.prog[i];
       return '<div class="vid"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><b>' + (i + 1) + '. ' + esc(v.t) + '</b>' +
@@ -1182,12 +1224,14 @@ function pasoFinal(f) {
     else { if (!abierta) { pasos += '<ol class="pasos">'; abierta = true; } pasos += '<li>' + esc(l) + '</li>'; n++; }
   });
   if (abierta) pasos += '</ol>';
-  return '<div class="final"><div class="final-cab"><span class="final-ico">✍️</span><h3>' + esc(f.titulo) + '</h3></div>' +
+  return '<div class="alerta"><span class="alerta-ico">⚠️</span><div><b>¡Importante! Aún te falta un paso.</b><br>Tu inducción no termina hasta que <b>firmes tu documento en BUK</b>. Sigue las instrucciones de abajo.</div></div>' +
+    '<div class="final"><div class="final-cab"><span class="final-ico">✍️</span><h3>' + esc(f.titulo) + '</h3></div>' +
     (f.texto ? '<p>' + esc(f.texto).replace(/\n/g, '<br>') + '</p>' : '') +
     (mp4 ? '<div class="vvert"><video controls playsinline preload="metadata" poster="' + esc(f.video.replace(/\.mp4$/i, '.jpg')) + '" src="' + esc(f.video) + '"></video></div>' : '') +
     (id ? '<div class="player" style="margin:12px 0"><iframe src="https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1" title="' + esc(f.titulo) + '" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>' : '') +
     pasos +
-    ((f.docs || []).length ? '<h4>Guías para descargar</h4><div class="row" style="margin-top:6px">' + f.docs.map(function (d) { return '<a class="btn" target="_blank" rel="noopener" href="' + esc(d.u) + '">📄 ' + esc(d.t) + '</a>'; }).join('') + '</div>' : '') + '</div>';
+    ((f.docs || []).length ? '<h4>Guías para descargar</h4><div class="row" style="margin-top:6px">' + f.docs.map(function (d) { return '<a class="btn" target="_blank" rel="noopener" href="' + esc(d.u) + '">📄 ' + esc(d.t) + '</a>'; }).join('') + '</div>' : '') +
+    '<div class="compromiso"><label class="chk" style="margin:0"><input type="checkbox" id="tBuk"> <b>Vi cómo firmar y me comprometo a firmar mi documento en BUK</b></label><div class="err" id="tBukE"></div></div></div>';
 }
 function tRes() {
   var r = tw.res;
@@ -1197,13 +1241,24 @@ function tRes() {
     (tw.prueba ? '<p><b>Modo prueba:</b> este resultado no se guardó ni se enviaron correos.</p><div class="row"><button class="btn" id="tCert">Ver certificado de ejemplo</button><button class="btn pri" id="tSalir">Volver al panel</button></div>'
                : '<p>' + (r.aprobado ? 'Tu resultado y tu certificado quedaron registrados y fueron enviados a tu supervisor y al experto en prevención de riesgos. Este link ya no se puede volver a usar.' : 'Vuelve a ver los videos y rinde la prueba otra vez.') + '</p>') +
     (r.aprobado ? '' : '<div class="row"><button class="btn pri full" id="tR">Volver a intentarlo</button></div>') +
-    (r.aprobado ? pasoFinal(ind.final) : '') +
+    (r.aprobado ? pasoFinal(ind.final) + (tw.prueba ? '' : '<div class="row" style="margin-top:18px"><button class="btn pri full" id="tFin">Terminar y salir</button></div>') : '') +
     (r.detalle && r.detalle.length ? '<h3 style="margin-top:26px">Revisa tus respuestas</h3><div class="list">' + r.detalle.map(function (d, i) {
       return '<div class="it fb ' + (d.ok ? 'bien' : 'mal') + '"><p style="font-weight:600;margin-bottom:6px">' + (d.ok ? '✓ ' : '✗ ') + (i + 1) + '. ' + esc(d.p) + '</p>' +
         (d.ok ? '<p class="okm" style="margin:0">Correcto: ' + esc(d.correcta) + '</p>'
               : '<p style="margin:0 0 4px;color:var(--bad)">Tu respuesta: ' + esc(d.elegida) + '</p><p class="okm" style="margin:0">Respuesta correcta: ' + esc(d.correcta) + '</p>') + '</div>';
     }).join('') + '</div>' : '');
   if (tw.prueba) { $('#tSalir').onclick = salirPrueba; $('#tCert').onclick = function () { certificado(r.resultado, this); }; }
+  if ($('#tFin')) $('#tFin').onclick = function () {
+    var f = ind.final, conBuk = !!$('#tBuk');
+    if (conBuk && !$('#tBuk').checked) { $('#tBukE').textContent = 'Antes de salir, marca que viste cómo firmar tu documento en BUK.'; $('#tBuk').scrollIntoView({ block: 'center' }); return; }
+    pararPlayer(); $('#nav').hidden = true;
+    app.innerHTML = '<div class="card narrow" style="text-align:center"><div class="cabtrab" style="justify-content:center">' + imgMarca(ind.marca) + '</div>' +
+      '<div class="big" style="color:var(--ok);font-size:56px">✓</div><h2>Inducción finalizada</h2><p>Gracias, ' + esc((tw.d.nombre || '').split(' ')[0]) + '. Tu inducción quedó registrada.</p>' +
+      (conBuk ? '<div class="alerta" style="text-align:left"><span class="alerta-ico">⚠️</span><div><b>No olvides firmar tu documento en BUK.</b> Revisa tu correo: te llegará el mensaje "Necesitamos tu firma para un documento".</div></div>' : '') +
+      '<p class="hint" style="margin-top:16px">Ya puedes cerrar esta ventana.</p></div>';
+    scrollTo(0, 0);
+    try { window.close(); } catch (e) {}
+  };
   if (!r.aprobado) $('#tR').onclick = function () { tw.resp = ind.preguntas.map(function () { return null; }); tw.step = ind.videos.length ? 1 : 2; pasoT(); };
 }
 })();
