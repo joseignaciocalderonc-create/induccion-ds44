@@ -3,114 +3,150 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#15171a">
-<meta name="description" content="Inducción de seguridad D.S. N°44: videos, prueba de toma de conocimiento, certificado e informes de cumplimiento.">
-<title>Inducción DS 44</title>
+<meta name="theme-color" content="#0e2356">
+<meta name="description" content="Inducción de información de riesgos laborales D.S. N°44 – Mujica & Docmac.">
+<title>Inducción D.S. N°44 · Mujica & Docmac</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#ffffff;--ink:#15171a;--mute:#5c6166;--line:#e3e1dc;--panel:#f6f4f0;--acc:#e4572e;--acc-d:#c4431d;--sup:#1f4e5a;--ok:#1d7a46;--bad:#b3261e;--warn:#9a6b0f}
+/* Corporativo Mujica & Docmac: Montserrat (títulos, como el logotipo) + Inter (texto).
+   El color --acc cambia según la razón social (logo correspondiente). */
+:root{--acc:#0e2356;--acc2:#858cb1;--acc-ink:#fff;--acc-d:#0a1a40;--acc-soft:rgba(14,35,86,.08);
+  --bg:#f3f5f9;--card:#fff;--ink:#151b26;--mute:#606876;--line:#dde2ea;--line2:#c9d0dc;
+  --ok:#1d7a46;--ok-bg:#e8f4ed;--bad:#b3261e;--bad-bg:#fbeceb;--warn:#8a6100;--warn-bg:#fdf3dc;
+  --r:12px;--sh:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);
+  --f-tit:Montserrat,"Segoe UI",system-ui,sans-serif;--f-txt:Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --pad:clamp(14px,4vw,32px)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
-.tape{height:10px;background:repeating-linear-gradient(-45deg,var(--acc) 0 14px,var(--ink) 14px 28px)}
-header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 0px) 0 0}
-.bar{display:flex;align-items:center;gap:12px;max-width:1040px;margin:auto;padding:12px max(4vw,14px)}
-.bar h1{font-size:22px;line-height:1.1;margin:0;font-weight:800}
-.bar h1 span{color:var(--acc)}
-.bar .who{margin-left:auto;font-size:13px;color:var(--mute);text-align:right;line-height:1.3}
-nav{display:flex;gap:2px;overflow-x:auto;max-width:1040px;margin:auto;padding:0 max(4vw,14px);scrollbar-width:none}
+body{background:var(--bg);color:var(--ink);font:15.5px/1.55 var(--f-txt);-webkit-font-smoothing:antialiased;overflow-x:clip}
+/* ---------- cabecera ---------- */
+.franja{height:4px;background:linear-gradient(90deg,var(--acc) 0 78%,var(--acc2) 78%)}
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(16,24,40,.02)}
+.bar{display:flex;align-items:center;gap:14px;max-width:1120px;margin:auto;padding:10px var(--pad);padding-top:calc(10px + env(safe-area-inset-top))}
+.marca{display:flex;align-items:center;gap:12px;min-width:0}
+.marca .logo{height:44px;width:auto;max-width:120px;object-fit:contain;display:block}
+.marca .logo.oscuro{background:#22262a;padding:5px 8px;border-radius:8px}
+.marca .sep{width:1px;height:32px;background:var(--line)}
+.marca h1{font:700 15px/1.2 var(--f-tit);margin:0;color:var(--ink);letter-spacing:.1px}
+.marca h1 small{display:block;font:500 12px/1.3 var(--f-txt);color:var(--mute);letter-spacing:0}
+.who{margin-left:auto;text-align:right;font-size:13px;line-height:1.3;color:var(--mute)}
+.who b{display:block;color:var(--ink);font-weight:600}
+nav{display:flex;gap:4px;overflow-x:auto;max-width:1120px;margin:auto;padding:0 var(--pad);scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
-nav button{flex:none;border:0;border-bottom:3px solid transparent;background:none;color:var(--mute);padding:10px 12px;min-height:44px;font:600 15px Archivo,sans-serif;cursor:pointer}
-nav button.on{color:var(--ink);border-color:var(--acc)}
-main{max-width:1040px;margin:auto;padding:20px max(4vw,14px) calc(60px + env(safe-area-inset-bottom))}
-h2{font-size:23px;line-height:1.15;margin:0 0 6px;font-weight:800}
-h3{font-size:17px;margin:20px 0 8px;font-weight:700}
+nav button{flex:none;border:0;background:none;color:var(--mute);padding:11px 12px;min-height:44px;font:600 14px var(--f-txt);cursor:pointer;border-bottom:2.5px solid transparent}
+nav button:hover{color:var(--ink)}
+nav button.on{color:var(--acc);border-bottom-color:var(--acc)}
+/* ---------- contenido ---------- */
+main{max-width:1120px;margin:auto;padding:22px var(--pad) calc(48px + env(safe-area-inset-bottom))}
+h2{font:700 21px/1.25 var(--f-tit);margin:0 0 6px;color:var(--ink)}
+h3{font:700 15px/1.3 var(--f-tit);margin:22px 0 10px;color:var(--ink)}
 p{margin:0 0 12px}
 .sub{color:var(--mute);margin-bottom:16px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
-.narrow{max-width:460px;margin:20px auto}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:2px 14px}
-.fb{border-left:4px solid var(--ok);padding-left:12px!important;margin:6px 0}.fb.mal{border-left-color:var(--bad)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chip{font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:6px 14px;border-radius:99px;border:1px solid #cfcbc3;background:#fff;color:var(--ink);cursor:pointer}.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
-.bar img{height:42px;width:auto;max-width:140px;object-fit:contain}
-.banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;background:#fff4d6;border:1px solid #e9c46a;color:#6b4e00;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px}
-.logoprev{min-height:50px;display:flex;align-items:center;font-size:14px;color:var(--mute)}.logoprev img{max-height:60px;max-width:220px}
-.peligro-zona{border-color:#e0b4b0;background:#fdf3f2}
-.vadd{display:flex;gap:8px}.vadd input{flex:1}
-.vrow{display:grid;grid-template-columns:128px minmax(0,1fr);gap:12px;align-items:start}
-.vrow img,.sinvid{width:128px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#e7e3dc}
-.sinvid{display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--mute)}
-@media(max-width:480px){.vrow{grid-template-columns:92px minmax(0,1fr);gap:10px}.vrow img,.sinvid{width:92px}}
-.grid.g2{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
-label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
-input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid #cfcbc3;border-radius:10px;padding:10px 12px;min-height:46px}
-textarea{min-height:170px;line-height:1.45;font-size:15px}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.btn{font:inherit;font-weight:600;min-height:46px;padding:10px 18px;border-radius:10px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-.btn.pri:hover{background:var(--acc-d)}
-.btn.wa{background:#1d7a46;border-color:#1d7a46;color:#fff}
-.btn.peligro{color:var(--bad);border-color:#e0b4b0}
-.btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:clamp(16px,3vw,24px);margin-bottom:16px}
+.narrow{max-width:460px;margin:24px auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:0 16px}
+.grid.g2{grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr))}
+label{display:block;font-size:13px;font-weight:600;color:#384152;margin:14px 0 6px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;min-height:46px;transition:border-color .15s,box-shadow .15s}
+textarea{min-height:150px;line-height:1.45;font-size:14.5px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn{font:600 14.5px var(--f-txt);min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--line2);background:#fff;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s,border-color .15s}
+.btn:hover{border-color:#aab3c2;background:#fafbfc}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn.pri:hover{background:var(--acc-d);border-color:var(--acc-d)}
+.btn.wa{background:#1f8a4c;border-color:#1f8a4c;color:#fff}
+.btn.peligro{color:var(--bad);border-color:#e7c0bc}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:13.5px;border-radius:8px}
 .btn.full{width:100%}
-.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:disabled{opacity:.5;cursor:not-allowed}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
-.hint{font-size:13.5px;color:var(--mute)}
-.err{color:var(--bad);font-size:14px;min-height:1.2em;margin-top:8px}
-.okm{color:var(--ok);font-size:14px;margin-top:8px}
-.linkbox{word-break:break-all;font-family:ui-monospace,monospace;font-size:13px;background:#fff;border:1px dashed var(--sup);border-radius:8px;padding:10px}
-.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;white-space:nowrap}
-.tag.Aprobado,.tag.activo{background:#1d7a4620;color:var(--ok)}
-.tag.Reprobado,.tag.suspendido{background:#b3261e1c;color:var(--bad)}
-.tag.Pendiente,.tag.pendiente{background:#e9b94930;color:var(--warn)}
-.list .it{padding:12px 0;border-bottom:1px solid var(--line)}
-.list .it:last-child{border-bottom:0}
+.hint{font-size:13px;color:var(--mute)}
+.err{color:var(--bad);font-size:13.5px;min-height:1.2em;margin-top:8px}
+.okm{color:var(--ok);font-size:13.5px;margin-top:8px}
+.linkbox{word-break:break-all;font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#f7f8fa;border:1px dashed var(--line2);border-radius:8px;padding:10px 12px}
+.tag{display:inline-flex;align-items:center;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.tag.Aprobado,.tag.activo{background:var(--ok-bg);color:var(--ok)}
+.tag.Reprobado,.tag.suspendido{background:var(--bad-bg);color:var(--bad)}
+.tag.Pendiente,.tag.pendiente{background:var(--warn-bg);color:var(--warn)}
+.list .it{padding:14px 0;border-bottom:1px solid var(--line)}
+.list .it:first-child{padding-top:4px}.list .it:last-child{border-bottom:0;padding-bottom:0}
 .it .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
-.meta{font-size:13.5px;color:var(--mute)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:16px}
-.kpi{border-left:4px solid var(--sup);padding:4px 12px}
-.kpi b{display:block;font-size:30px;line-height:1.1;font-weight:800}.kpi span{font-size:13px;color:var(--mute)}
-.kpi.main{border-color:var(--acc)}
-table{width:100%;border-collapse:collapse;font-size:14.5px}
-th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
-th{font-size:13px;color:var(--mute);font-weight:600}
-td.n{text-align:right;white-space:nowrap}
-.meter{height:8px;background:#e7e3dc;border-radius:99px;overflow:hidden;min-width:60px}
-.meter i{display:block;height:100%;background:var(--ok)}
-.steps{display:flex;gap:6px;margin:0 0 18px;padding:0;list-style:none}
-.steps li{flex:1;padding:8px 2px 0;border-top:4px solid var(--line);font-size:13px;color:var(--mute);font-weight:600}
-.steps li.on{border-color:var(--acc);color:var(--ink)}.steps li.done{border-color:var(--sup);color:var(--sup)}
+.it .top b{font-weight:600}
+.meta{font-size:13px;color:var(--mute);margin-top:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,45%),1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:12px 16px;border-left:4px solid var(--acc2)}
+.kpi b{display:block;font:700 26px/1.15 var(--f-tit);color:var(--ink)}.kpi span{font-size:12.5px;color:var(--mute)}
+.kpi.main{border-left-color:var(--acc)}
+.meter{height:7px;background:#e8ebf1;border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--acc)}
+.minilogo{height:22px;width:auto;max-width:70px;object-fit:contain;vertical-align:middle;margin-right:8px}
+.minilogo.oscuro{background:#22262a;padding:2px 4px;border-radius:4px}
+/* trabajador */
+.steps{display:flex;gap:6px;margin:0 0 20px;padding:0;list-style:none}
+.steps li{flex:1;padding:8px 2px 0;border-top:3px solid var(--line);font-size:12.5px;color:var(--mute);font-weight:600}
+.steps li.on{border-color:var(--acc);color:var(--ink)}.steps li.done{border-color:var(--acc2);color:var(--acc)}
+.cabtrab{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.cabtrab img{height:54px;width:auto;max-width:150px;object-fit:contain}
+.cabtrab img.oscuro{background:#22262a;padding:6px 10px;border-radius:8px}
 .vid{padding:14px 0;border-bottom:1px solid var(--line)}
-.prog{height:8px;background:#e7e3dc;border-radius:99px;margin-top:10px;overflow:hidden}
-.prog i{display:block;height:100%;background:var(--sup);width:0;transition:width .4s}
+.prog{height:6px;background:#e8ebf1;border-radius:99px;margin-top:10px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .4s}
 .player{position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;margin-top:12px}
 .player iframe,.player>div{position:absolute;inset:0;width:100%;height:100%}
-.q{padding:14px 0;border-bottom:1px solid var(--line)}
+.q{padding:16px 0;border-bottom:1px solid var(--line)}
 .q p{font-weight:600;margin-bottom:8px}
-.opt{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:400;font-size:16px;margin:4px 0;border:1px solid transparent}
-.opt:has(input:checked){background:#fff;border-color:var(--acc)}
-.opt input{width:22px;height:22px;min-height:0;margin-top:2px;flex:none;accent-color:var(--acc)}
-.chk{display:flex;gap:10px;align-items:center;font-weight:400;font-size:15px;margin:6px 0}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:400;font-size:15px;color:var(--ink);margin:4px 0;border:1px solid transparent}
+.opt:hover{background:#f7f8fa}
+.opt:has(input:checked){background:var(--acc-soft);border-color:var(--acc)}
+.opt input{width:20px;height:20px;min-height:0;margin-top:2px;flex:none;accent-color:var(--acc)}
+.chk{display:flex;gap:10px;align-items:center;font-weight:400;font-size:14.5px;color:var(--ink);margin:6px 0}
 .chk input{width:20px;height:20px;min-height:0;accent-color:var(--acc)}
-.big{font-size:clamp(56px,14vw,84px);font-weight:800;line-height:1}
-details summary{cursor:pointer;color:var(--sup);font-weight:600;padding:6px 0}
-.loading{color:var(--mute);padding:30px 0;text-align:center}
-.scroll{overflow-x:auto}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90vw}
+.big{font:800 clamp(52px,13vw,76px)/1 var(--f-tit)}
+.fb{border-left:3px solid var(--ok);padding-left:12px!important;margin:6px 0}.fb.mal{border-left-color:var(--bad)}
+details summary{cursor:pointer;color:var(--acc);font-weight:600;padding:6px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{font:600 13px var(--f-txt);min-height:36px;padding:6px 14px;border-radius:99px;border:1px solid var(--line2);background:#fff;color:#384152;cursor:pointer}
+.chip.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.vadd{display:flex;gap:8px}.vadd input{flex:1}
+.vrow{display:grid;grid-template-columns:128px minmax(0,1fr);gap:14px;align-items:start}
+.vrow img,.sinvid{width:128px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#e8ebf1}
+.sinvid{display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mute)}
+.banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;background:var(--warn-bg);border:1px solid #f0d58c;color:#6b4e00;border-radius:var(--r);padding:10px 14px;margin-bottom:14px;font-size:13.5px}
+.peligro-zona{border-color:#efc9c5;background:#fffafa}
+.emp{border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-top:14px;background:#fbfcfd}
+.emp .cab{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.emp .cab img{height:34px;width:auto;max-width:110px;object-fit:contain}
+.emp .cab img.oscuro{background:#22262a;padding:4px 6px;border-radius:6px}
+.login-logo{display:flex;justify-content:center;margin:6px 0 16px}.login-logo img{height:86px;width:auto;max-width:220px;object-fit:contain}
+.loading{color:var(--mute);padding:40px 0;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#151b26;color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .toast.on{opacity:1}
-@media(prefers-reduced-motion:reduce){.toast,.prog i{transition:none}}
-@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;grid-template-columns:1fr auto;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td.full{grid-column:1/-1}}
+@media(max-width:600px){
+  body{font-size:15px}
+  .marca .logo{height:36px}.marca .sep,.marca h1 small{display:none}.marca h1{font-size:13.5px}
+  .who{font-size:12px}.who b{font-size:12.5px}
+  main{padding-top:16px}
+  .vrow{grid-template-columns:92px minmax(0,1fr);gap:10px}.vrow img,.sinvid{width:92px}
+  .btn{min-height:46px}
+  .row>.btn:not(.sm){flex:1 1 auto}
+}
+@media(prefers-reduced-motion:reduce){.toast,.prog i,input,.btn{transition:none}}
 </style>
 </head>
 <body>
-<div class="tape"></div>
+<div class="franja"></div>
 <header>
-  <div class="bar"><img id="logo" src="logo.png" alt="" onerror="this.remove()"><h1>Inducción <span>DS 44</span></h1><div class="who" id="who"></div></div>
+  <div class="bar">
+    <div class="marca"><img class="logo" id="logo" src="logo-md-administracion.png" alt="Mujica & Docmac"><span class="sep"></span><h1>Inducción D.S. N°44<small>Información de riesgos laborales</small></h1></div>
+    <div class="who" id="who"></div>
+  </div>
   <nav id="nav" hidden></nav>
 </header>
 <main id="app"><p class="loading">Cargando…</p></main>
@@ -120,25 +156,42 @@ details summary{cursor:pointer;color:var(--sup);font-weight:600;padding:6px 0}
    CONFIGURACIÓN: pega aquí la URL de tu servidor Apps Script
    (Implementar > Gestionar implementaciones > URL que termina en /exec)
    ============================================================ */
-var SERVIDOR = 'https://script.google.com/macros/s/AKfycbzilapkCdq8jGAjRvWaUul59FCgx2PPbo3P82svsAdBnqroE99ICUutSsddQqptfA9G/exec';
+var SERVIDOR = '';
 
-/* ===== CÓDIGO COMPARTIDO (app y funciones de correo) =====
-   Cumplimiento por persona, instalación y razón social; informe PDF/Excel; certificado PDF. */
-var NARANJA = [228, 87, 46], TINTA = [21, 23, 26], GRIS = [92, 97, 102];
+/* ===== CÓDIGO COMPARTIDO: marcas, cumplimiento, informes (PDF/Excel) y certificado ===== */
+var MARCAS = {
+  'md-administracion': { nombre: 'Mujica & Docmac Administración', archivo: 'logo-md-administracion.png', color: '#0e2356', color2: '#858cb1', tinta: '#ffffff', oscuro: false },
+  'md-seguridad':      { nombre: 'Mujica & Docmac Seguridad Integral', archivo: 'logo-md-seguridad.png', color: '#0e2356', color2: '#3e4346', tinta: '#ffffff', oscuro: false },
+  'md-aseo':           { nombre: 'Mujica & Docmac Servicios de Aseo', archivo: 'logo-md-aseo.png', color: '#0e2356', color2: '#858cb1', tinta: '#ffffff', oscuro: false },
+  'mdl':               { nombre: 'Ingeniería y Construcción MDL', archivo: 'logo-mdl.png', color: '#f59e00', color2: '#22262a', tinta: '#1b1d1f', oscuro: true },
+  'lungo':             { nombre: 'Lungo Gastronomía', archivo: 'logo-lungo.png', color: '#1c1c1c', color2: '#b07a5a', tinta: '#ffffff', oscuro: false }
+};
+var MARCA_GRUPO = 'md-administracion';
+function marcaDe(k) { return MARCAS[k] || MARCAS[MARCA_GRUPO]; }
+function hexRgb(h) { var n = parseInt(String(h).slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+var NARANJA = hexRgb(MARCAS[MARCA_GRUPO].color), TINTA = [21, 27, 38], GRIS = [96, 104, 118], LINEA = [221, 226, 234];
 
 function fmtFecha(f, conHora) {
   if (!f) return '';
   var d = new Date(f);
-  var p = function (n) { return String(n).padStart(2, '0'); };
-  // Fecha en hora de Chile
   var s = d.toLocaleString('en-CA', { timeZone: 'America/Santiago', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
   var m = s.match(/(\d{4})-(\d{2})-(\d{2}),?\s*(\d{2}):(\d{2})/);
   if (!m) return d.toISOString().slice(0, 10);
   return m[3] + '-' + m[2] + '-' + m[1] + (conHora ? ' ' + (m[4] === '24' ? '00' : m[4]) + ':' + m[5] : '');
 }
+function fmtHora(f) { var s = fmtFecha(f, true); return s ? s.slice(11) : ''; }
 
-/** links: [{id, creado, supervisor, trabajador, correo, telefono, empresa, instalacion}]
-    resultados: [{id, link_id, fecha, nombre, rut, cargo, pct, aprobado, ...}] */
+/** Tiempo de inducción. t = { modo: 'real' | 'fijo', fijo: minutos }. Real: redondeado a 5 minutos. */
+function fmtDuracion(min, t) {
+  t = t || {};
+  if (t.modo !== 'real') min = Number(t.fijo) || 60;
+  else { min = Number(min); if (!min) return ''; min = Math.max(5, Math.round(min / 5) * 5); }
+  var h = Math.floor(min / 60), m = min % 60;
+  return h ? h + (h === 1 ? ' hora' : ' horas') + (m ? ' ' + m + ' min' : '') : m + ' min';
+}
+
+/** links: [{id, creado, supervisor, trabajador, correo, empresa, instalacion, apr, marca}]
+    resultados: [{id, link_id, fecha, nombre, rut, cargo, pct, aprobado, apr, duracion, ...}] */
 function calcularCumplimiento(links, resultados) {
   var porLink = {};
   resultados.forEach(function (r) { (porLink[r.link_id] = porLink[r.link_id] || []).push(r); });
@@ -146,18 +199,19 @@ function calcularCumplimiento(links, resultados) {
     var rs = (porLink[l.id] || []).slice().sort(function (a, b) { return new Date(b.fecha) - new Date(a.fecha); });
     var ap = rs.filter(function (r) { return r.aprobado; })[0];
     var r = ap || rs[0];
+    if (r) { r.marca = r.marca || l.marca; r.apr = r.apr || l.apr || ''; }
     return {
-      linkId: l.id, empresa: l.empresa, instalacion: l.instalacion, supervisor: l.supervisor || '',
-      nombre: (r && r.nombre) || l.trabajador || '(sin nombre)', rut: (r && r.rut) || '', cargo: (r && r.cargo) || '',
+      linkId: l.id, empresa: l.empresa, instalacion: l.instalacion, supervisor: l.supervisor || '', apr: (r && r.apr) || l.apr || '',
+      marca: l.marca || '', nombre: (r && r.nombre) || l.trabajador || '(sin nombre)', rut: (r && r.rut) || '', cargo: (r && r.cargo) || '',
       correo: (r && r.correo) || l.correo || '', enviado: l.creado, fecha: r ? r.fecha : null, pct: r ? r.pct : null,
-      intentos: rs.length, estado: ap ? 'Aprobado' : rs.length ? 'Reprobado' : 'Pendiente', resultado: ap || r || null
+      duracion: r ? r.duracion : null, intentos: rs.length, estado: ap ? 'Aprobado' : rs.length ? 'Reprobado' : 'Pendiente', resultado: ap || r || null
     };
   });
   function agrupar(clave) {
     var g = {}, orden = [];
     personas.forEach(function (p) {
       var k = clave(p);
-      if (!g[k]) { g[k] = { empresa: p.empresa, instalacion: p.instalacion, enviados: 0, aprobados: 0, reprobados: 0, pendientes: 0 }; orden.push(k); }
+      if (!g[k]) { g[k] = { empresa: p.empresa, instalacion: p.instalacion, marca: p.marca, enviados: 0, aprobados: 0, reprobados: 0, pendientes: 0 }; orden.push(k); }
       var x = g[k]; x.enviados++;
       if (p.estado === 'Aprobado') x.aprobados++; else if (p.estado === 'Reprobado') x.reprobados++; else x.pendientes++;
     });
@@ -172,98 +226,147 @@ function calcularCumplimiento(links, resultados) {
   return { personas: personas, porInstalacion: porInstalacion, porEmpresa: porEmpresa, total: total };
 }
 
-/** Informe de cumplimiento en PDF (A4 horizontal). */
+/* ---------- utilidades de dibujo PDF ---------- */
+function pdfLogo(doc, logo, x, y, alto, maxAncho) {
+  if (!logo || !logo.data) return 0;
+  var w = Math.min(maxAncho || 60, alto * logo.ratio), h = w / logo.ratio;
+  if (logo.oscuro) { doc.setFillColor(34, 38, 42); doc.roundedRect(x - 2.5, y - 2.5, w + 5, h + 5, 2, 2, 'F'); }
+  doc.addImage(logo.data, 'PNG', x, y, w, h);
+  return w;
+}
+function pdfPie(doc, texto) {
+  var n = doc.getNumberOfPages(), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
+  for (var i = 1; i <= n; i++) {
+    doc.setPage(i); doc.setDrawColor(LINEA[0], LINEA[1], LINEA[2]); doc.setLineWidth(0.3); doc.line(14, H - 13, W - 14, H - 13);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(GRIS[0], GRIS[1], GRIS[2]);
+    doc.text(texto, 14, H - 8); doc.text('Página ' + i + ' de ' + n, W - 14, H - 8, { align: 'right' });
+  }
+}
+
+/** Informe de cumplimiento (A4 horizontal). opciones: { titulo, filtro, nota, logo, tiempo, mostrarEmpresas } */
 function informePDF(jsPDF, autoTable, c, opciones) {
   opciones = opciones || {};
   var doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' }), W = doc.internal.pageSize.getWidth();
-  doc.setFillColor(NARANJA[0], NARANJA[1], NARANJA[2]); doc.rect(0, 0, W, 6, 'F');
-  if (opciones.logo && opciones.logo.data) { var lh = 14, lw = Math.min(50, lh * opciones.logo.ratio); doc.addImage(opciones.logo.data, 'PNG', W - 14 - lw, 9, lw, lw / opciones.logo.ratio); }
-  doc.setTextColor(TINTA[0], TINTA[1], TINTA[2]); doc.setFont('helvetica', 'bold'); doc.setFontSize(17);
-  doc.text(opciones.titulo || 'Informe de cumplimiento – Inducción D.S. N°44', 14, 18);
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(GRIS[0], GRIS[1], GRIS[2]);
-  doc.text('Generado el ' + fmtFecha(new Date(), true) + (opciones.filtro ? '   ·   ' + opciones.filtro : ''), 14, 25);
-  var t = c.total;
-  doc.setTextColor(TINTA[0], TINTA[1], TINTA[2]); doc.setFontSize(11);
-  doc.text('Inducciones enviadas: ' + t.enviados + '    Aprobadas: ' + t.aprobados + '    Reprobadas: ' + t.reprobados +
-    '    Pendientes: ' + t.pendientes + '    Cumplimiento: ' + t.cumplimiento + '%', 14, 33);
-  if (opciones.nota) { doc.setFontSize(10); doc.text(opciones.nota, 14, 39); }
-  var estilo = { headStyles: { fillColor: TINTA, textColor: 255, fontStyle: 'bold' }, styles: { fontSize: 9, cellPadding: 2 },
-    alternateRowStyles: { fillColor: [246, 244, 240] }, margin: { left: 14, right: 14 } };
-  var y = opciones.nota ? 44 : 39;
+  doc.setFillColor(NARANJA[0], NARANJA[1], NARANJA[2]); doc.rect(0, 0, W, 4, 'F');
+  var lw = pdfLogo(doc, opciones.logo, 14, 10, 16, 48), tx = lw ? 14 + lw + 8 : 14;
+  doc.setTextColor(TINTA[0], TINTA[1], TINTA[2]); doc.setFont('helvetica', 'bold'); doc.setFontSize(15);
+  doc.text(opciones.titulo || 'Informe de cumplimiento – Inducción D.S. N°44', tx, 16);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(GRIS[0], GRIS[1], GRIS[2]);
+  doc.text('Generado el ' + fmtFecha(new Date(), true) + (opciones.filtro ? '   ·   ' + opciones.filtro : ''), tx, 22);
+  // indicadores
+  var t = c.total, y = 32, kp = [['Cumplimiento', t.cumplimiento + '%'], ['Enviadas', t.enviados], ['Aprobadas', t.aprobados], ['Reprobadas', t.reprobados], ['Pendientes', t.pendientes]];
+  var kw = (W - 28 - 4 * 4) / 5;
+  kp.forEach(function (k, i) {
+    var x = 14 + i * (kw + 4);
+    doc.setFillColor(246, 247, 250); doc.setDrawColor(LINEA[0], LINEA[1], LINEA[2]); doc.roundedRect(x, y, kw, 16, 2, 2, 'FD');
+    doc.setFillColor(i ? 154 : NARANJA[0], i ? 160 : NARANJA[1], i ? 175 : NARANJA[2]); doc.rect(x, y, 1.4, 16, 'F');
+    doc.setTextColor(GRIS[0], GRIS[1], GRIS[2]); doc.setFontSize(8); doc.text(k[0].toUpperCase(), x + 5, y + 5.5);
+    doc.setTextColor(TINTA[0], TINTA[1], TINTA[2]); doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.text(String(k[1]), x + 5, y + 13); doc.setFont('helvetica', 'normal');
+  });
+  y += 22;
+  if (opciones.nota) { doc.setFontSize(9); doc.setTextColor(GRIS[0], GRIS[1], GRIS[2]); doc.text(opciones.nota, 14, y); y += 5; }
+  var estilo = { theme: 'grid', headStyles: { fillColor: NARANJA, textColor: 255, fontStyle: 'bold', fontSize: 8.5 }, styles: { fontSize: 8.5, cellPadding: 1.8, lineColor: LINEA, lineWidth: 0.2, textColor: TINTA },
+    alternateRowStyles: { fillColor: [247, 248, 251] }, margin: { left: 14, right: 14, bottom: 18 } };
   if (c.porEmpresa.length > 1 || opciones.mostrarEmpresas) {
     autoTable(doc, Object.assign({ startY: y, head: [['Razón social', 'Enviadas', 'Aprobadas', 'Reprobadas', 'Pendientes', 'Cumplimiento']],
       body: c.porEmpresa.map(function (x) { return [x.empresa, x.enviados, x.aprobados, x.reprobados, x.pendientes, x.cumplimiento + '%']; }) }, estilo));
-    y = doc.lastAutoTable.finalY + 6;
+    y = doc.lastAutoTable.finalY + 5;
   }
   autoTable(doc, Object.assign({ startY: y, head: [['Razón social', 'Instalación', 'Enviadas', 'Aprobadas', 'Reprobadas', 'Pendientes', 'Cumplimiento']],
     body: c.porInstalacion.map(function (x) { return [x.empresa, x.instalacion, x.enviados, x.aprobados, x.reprobados, x.pendientes, x.cumplimiento + '%']; }) }, estilo));
-  y = doc.lastAutoTable.finalY + 8;
-  if (y > 170) { doc.addPage(); y = 16; }
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.text('Detalle por persona', 14, y);
-  autoTable(doc, Object.assign({ startY: y + 3, head: [['Persona trabajadora', 'RUT', 'Cargo', 'Razón social', 'Instalación', 'Supervisor', 'Enviada', 'Rendida', 'Logro', 'Estado']],
-    body: c.personas.map(function (p) { return [p.nombre, p.rut, p.cargo, p.empresa, p.instalacion, p.supervisor, fmtFecha(p.enviado), fmtFecha(p.fecha), p.pct == null ? '' : p.pct + '%', p.estado]; }),
+  y = doc.lastAutoTable.finalY + 7;
+  if (y > 175) { doc.addPage(); y = 16; }
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(TINTA[0], TINTA[1], TINTA[2]); doc.text('Detalle por persona trabajadora', 14, y);
+  autoTable(doc, Object.assign({ startY: y + 3,
+    head: [['Persona trabajadora', 'RUT', 'Razón social', 'Instalación', 'Fecha', 'Hora', 'Supervisor a cargo', 'APR a cargo', 'Resultado', '%', 'Tiempo']],
+    body: c.personas.map(function (p) { return [p.nombre, p.rut, p.empresa, p.instalacion, fmtFecha(p.fecha), fmtHora(p.fecha), p.supervisor, p.apr, p.estado, p.pct == null ? '' : p.pct + '%', p.fecha ? fmtDuracion(p.duracion, opciones.tiempo) : '']; }),
+    columnStyles: { 9: { halign: 'right' } },
     didParseCell: function (d) {
-      if (d.section === 'body' && d.column.index === 9) {
+      if (d.section === 'body' && d.column.index === 8) {
         d.cell.styles.fontStyle = 'bold';
         d.cell.styles.textColor = d.cell.raw === 'Aprobado' ? [29, 122, 70] : d.cell.raw === 'Reprobado' ? [179, 38, 30] : [150, 110, 20];
       }
     } }, estilo));
-  var n = doc.getNumberOfPages();
-  for (var i = 1; i <= n; i++) {
-    doc.setPage(i); doc.setFontSize(8); doc.setTextColor(GRIS[0], GRIS[1], GRIS[2]);
-    doc.text('Inducción DS 44 · Página ' + i + ' de ' + n, W - 14, doc.internal.pageSize.getHeight() - 8, { align: 'right' });
-  }
+  pdfPie(doc, 'Inducción D.S. N°44 · Mujica & Docmac');
   return doc;
 }
 
-/** Informe de cumplimiento en Excel (3 hojas). */
-function informeExcel(XLSX, c) {
+/** Informe en Excel: hoja "Detalle" con las columnas pedidas, más resúmenes. */
+function informeExcel(XLSX, c, tiempo) {
   var wb = XLSX.utils.book_new();
   function hoja(nombre, filas, anchos) {
     var ws = XLSX.utils.aoa_to_sheet(filas);
     ws['!cols'] = anchos.map(function (w) { return { wch: w }; });
+    ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: filas.length - 1, c: filas[0].length - 1 } }) };
     XLSX.utils.book_append_sheet(wb, ws, nombre);
   }
+  hoja('Detalle', [['Persona trabajadora', 'RUT', 'Cargo', 'Razón social', 'Instalación', 'Fecha de inducción', 'Hora de inducción', 'Supervisor a cargo', 'APR a cargo (Experto en prevención de riesgos)', 'Resultado', 'Porcentaje', 'Tiempo de inducción']]
+    .concat(c.personas.map(function (p) { return [p.nombre, p.rut, p.cargo, p.empresa, p.instalacion, fmtFecha(p.fecha), fmtHora(p.fecha), p.supervisor, p.apr, p.estado, p.pct == null ? '' : p.pct + '%', p.fecha ? fmtDuracion(p.duracion, tiempo) : '']; })),
+    [30, 14, 24, 32, 26, 16, 15, 24, 30, 12, 11, 18]);
   hoja('Por razón social', [['Razón social', 'Enviadas', 'Aprobadas', 'Reprobadas', 'Pendientes', 'Cumplimiento %']]
     .concat(c.porEmpresa.map(function (x) { return [x.empresa, x.enviados, x.aprobados, x.reprobados, x.pendientes, x.cumplimiento]; })), [34, 10, 10, 11, 11, 15]);
   hoja('Por instalación', [['Razón social', 'Instalación', 'Enviadas', 'Aprobadas', 'Reprobadas', 'Pendientes', 'Cumplimiento %']]
     .concat(c.porInstalacion.map(function (x) { return [x.empresa, x.instalacion, x.enviados, x.aprobados, x.reprobados, x.pendientes, x.cumplimiento]; })), [34, 30, 10, 10, 11, 11, 15]);
-  hoja('Por persona', [['Persona trabajadora', 'RUT', 'Cargo', 'Correo', 'Razón social', 'Instalación', 'Supervisor', 'Fecha envío', 'Fecha prueba', 'Logro %', 'Intentos', 'Estado']]
-    .concat(c.personas.map(function (p) { return [p.nombre, p.rut, p.cargo, p.correo, p.empresa, p.instalacion, p.supervisor, fmtFecha(p.enviado), fmtFecha(p.fecha, true), p.pct == null ? '' : p.pct, p.intentos, p.estado]; })),
-    [30, 14, 20, 28, 30, 28, 24, 12, 17, 9, 9, 12]);
   return wb;
 }
 
-/** Certificado de aprobación o reprobación (A4 vertical, sin firmas). r = resultado. */
+/** Certificado de aprobación o reprobación (A4 vertical, sin firmas). opciones: { logo, tiempo } */
 function certificadoPDF(jsPDF, r, opciones) {
   opciones = opciones || {};
-  var ok = !!r.aprobado, VERDE = [29, 122, 70], ROJO = [179, 38, 30], col = ok ? VERDE : ROJO;
-  var doc = new jsPDF({ unit: 'mm', format: 'a4' }), W = doc.internal.pageSize.getWidth(), y = 28;
-  doc.setFillColor(NARANJA[0], NARANJA[1], NARANJA[2]); doc.rect(0, 0, W, 8, 'F');
-  if (opciones.logo && opciones.logo.data) { var lh = 18, lw = Math.min(70, lh * opciones.logo.ratio); doc.addImage(opciones.logo.data, 'PNG', (W - lw) / 2, 12, lw, lw / opciones.logo.ratio); y = 44; }
-  doc.setTextColor(TINTA[0], TINTA[1], TINTA[2]); doc.setFont('helvetica', 'bold'); doc.setFontSize(17);
-  doc.text('CERTIFICADO DE ' + (ok ? 'APROBACIÓN' : 'REPROBACIÓN') + ' DE INDUCCIÓN', W / 2, y, { align: 'center' });
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(GRIS[0], GRIS[1], GRIS[2]);
-  doc.text('Capacitación de información y formación de los riesgos laborales – D.S. N°44', W / 2, y += 8, { align: 'center' });
-  y += 10; doc.setDrawColor(col[0], col[1], col[2]); doc.setLineWidth(0.8); doc.roundedRect(W / 2 - 35, y, 70, 12, 2, 2);
-  doc.setTextColor(col[0], col[1], col[2]); doc.setFont('helvetica', 'bold'); doc.setFontSize(14);
-  doc.text((ok ? 'APROBADA' : 'REPROBADA') + ' · ' + r.pct + '%', W / 2, y + 8.2, { align: 'center' });
-  doc.setTextColor(TINTA[0], TINTA[1], TINTA[2]); doc.setFontSize(11); y += 26;
-  var fila = function (k, v) {
-    doc.setFont('helvetica', 'bold'); doc.text(k, 22, y);
-    doc.setFont('helvetica', 'normal'); var l = doc.splitTextToSize(String(v || '—'), 120); doc.text(l, 72, y); y += 7 * l.length + 1;
+  var ok = !!r.aprobado, col = ok ? [29, 122, 70] : [179, 38, 30];
+  var mc = hexRgb(marcaDe(r.marca).color), m2 = hexRgb(marcaDe(r.marca).color2);
+  var doc = new jsPDF({ unit: 'mm', format: 'a4' }), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
+  // marco y franja
+  doc.setFillColor(mc[0], mc[1], mc[2]); doc.rect(0, 0, W, 5, 'F'); doc.setFillColor(m2[0], m2[1], m2[2]); doc.rect(0, 5, W, 1.2, 'F');
+  // encabezado: logo + títulos
+  var lw = pdfLogo(doc, opciones.logo, 18, 14, 22, 52);
+  var tx = lw ? 18 + lw + 10 : 18;
+  doc.setTextColor(GRIS[0], GRIS[1], GRIS[2]); doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5);
+  doc.text('INDUCCIÓN DE INFORMACIÓN DE RIESGOS LABORALES · D.S. N°44', tx, 19);
+  doc.setTextColor(TINTA[0], TINTA[1], TINTA[2]); doc.setFontSize(19);
+  doc.text('Certificado de ' + (ok ? 'aprobación' : 'reprobación'), tx, 28);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(GRIS[0], GRIS[1], GRIS[2]);
+  doc.text(r.empresa || '', tx, 34);
+  // sello de resultado
+  var y = 46;
+  doc.setDrawColor(col[0], col[1], col[2]); doc.setFillColor(ok ? 236 : 252, ok ? 246 : 238, ok ? 240 : 237); doc.setLineWidth(0.6);
+  doc.roundedRect(18, y, W - 36, 18, 2.5, 2.5, 'FD');
+  doc.setTextColor(col[0], col[1], col[2]); doc.setFont('helvetica', 'bold'); doc.setFontSize(15);
+  doc.text(ok ? 'APROBADA' : 'REPROBADA', 26, y + 11.5);
+  doc.setFontSize(22); doc.text(r.pct + '%', W - 26, y + 12.5, { align: 'right' });
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(TINTA[0], TINTA[1], TINTA[2]);
+  doc.text(r.buenas + ' de ' + r.total + ' respuestas correctas · mínimo exigido ' + r.minimo + '%', W / 2, y + 11, { align: 'center' });
+  // tablas de datos
+  y += 28;
+  var seccion = function (titulo, filas) {
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(mc[0], mc[1], mc[2]); doc.text(titulo.toUpperCase(), 18, y); y += 2.5;
+    doc.setDrawColor(mc[0], mc[1], mc[2]); doc.setLineWidth(0.5); doc.line(18, y, W - 18, y); y += 6;
+    filas.forEach(function (f) {
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(GRIS[0], GRIS[1], GRIS[2]); doc.text(f[0], 18, y);
+      doc.setTextColor(TINTA[0], TINTA[1], TINTA[2]); doc.setFont('helvetica', 'bold');
+      var l = doc.splitTextToSize(String(f[1] || '—'), W - 18 - 75); doc.text(l, 75, y); y += 5.2 * l.length + 1.6;
+      doc.setDrawColor(LINEA[0], LINEA[1], LINEA[2]); doc.setLineWidth(0.2); doc.line(18, y - 4.2, W - 18, y - 4.2);
+    });
+    y += 5;
   };
-  fila('Persona trabajadora', r.nombre); fila('RUT', r.rut); fila('Cargo', r.cargo); fila('Razón social', r.empresa);
-  fila('Instalación', r.instalacion); fila('Supervisor', r.supervisor); fila('Fecha', fmtFecha(r.fecha, true));
-  fila('Resultado', r.buenas + ' de ' + r.total + ' respuestas correctas – ' + r.pct + '% (mínimo exigido ' + r.minimo + '%)');
-  y += 4; doc.setFont('helvetica', 'bold'); doc.text('Contenidos de la inducción', 22, y); y += 7; doc.setFont('helvetica', 'normal');
-  (r.videos || []).forEach(function (v) { var l = doc.splitTextToSize('•  ' + v, 165); doc.text(l, 26, y); y += 6 * l.length; });
-  y += 6;
+  seccion('Persona trabajadora', [['Nombre', r.nombre], ['RUT', r.rut], ['Cargo', r.cargo]]);
+  seccion('Datos de la inducción', [['Razón social', r.empresa], ['Instalación', r.instalacion], ['Fecha', fmtFecha(r.fecha)], ['Hora', fmtHora(r.fecha)],
+    ['Tiempo de inducción', fmtDuracion(r.duracion, opciones.tiempo) || '—'], ['Supervisor a cargo', r.supervisor], ['APR a cargo', r.apr]]);
+  if ((r.videos || []).length) {
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(mc[0], mc[1], mc[2]); doc.text('CONTENIDOS DE LA INDUCCIÓN', 18, y); y += 2.5;
+    doc.setDrawColor(mc[0], mc[1], mc[2]); doc.setLineWidth(0.5); doc.line(18, y, W - 18, y); y += 6;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(TINTA[0], TINTA[1], TINTA[2]);
+    r.videos.forEach(function (v) { var l = doc.splitTextToSize('•  ' + v, W - 44); doc.text(l, 20, y); y += 5 * l.length; });
+    y += 5;
+  }
+  doc.setFontSize(10); doc.setTextColor(TINTA[0], TINTA[1], TINTA[2]);
   doc.text(doc.splitTextToSize(ok
-    ? 'La persona trabajadora individualizada realizó la inducción de información de los riesgos laborales y aprobó la evaluación de toma de conocimiento.'
-    : 'La persona trabajadora individualizada realizó la inducción de información de los riesgos laborales y no alcanzó el porcentaje mínimo exigido en la evaluación de toma de conocimiento. Debe volver a realizar la inducción.', 166), 22, y);
-  doc.setFontSize(8); doc.setTextColor(GRIS[0], GRIS[1], GRIS[2]);
-  doc.text('Código de verificación: ' + String(r.id || '').slice(1, 9).toUpperCase(), W / 2, 287, { align: 'center' });
+    ? 'Se certifica que la persona trabajadora individualizada realizó la inducción de información de los riesgos laborales (D.S. N°44) y aprobó la evaluación de toma de conocimiento.'
+    : 'La persona trabajadora individualizada realizó la inducción de información de los riesgos laborales (D.S. N°44) y no alcanzó el porcentaje mínimo exigido en la evaluación de toma de conocimiento, por lo que debe volver a realizarla.', W - 36), 18, Math.min(y, H - 40));
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(GRIS[0], GRIS[1], GRIS[2]);
+  doc.setDrawColor(LINEA[0], LINEA[1], LINEA[2]); doc.line(18, H - 16, W - 18, H - 16);
+  doc.text('Código de verificación: ' + String(r.id || '').slice(1, 9).toUpperCase(), 18, H - 10);
+  doc.text('Emitido el ' + fmtFecha(new Date(), true), W - 18, H - 10, { align: 'right' });
   return doc;
 }
 
@@ -299,27 +402,33 @@ if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(SERVIDOR)) {
   return;
 }
 var token = LS.get('ind44_tk'), yo = null, empresas = [], tab = '';
-function aplicarColor(c) {
-  if (!/^#[0-9a-f]{6}$/i.test(c || '')) return;
-  var n = parseInt(c.slice(1), 16), osc = function (v) { return Math.max(0, Math.round(v * 0.82)); };
-  document.documentElement.style.setProperty('--acc', c);
-  document.documentElement.style.setProperty('--acc-d', 'rgb(' + osc(n >> 16) + ',' + osc((n >> 8) & 255) + ',' + osc(n & 255) + ')');
-  NARANJA = [n >> 16, (n >> 8) & 255, n & 255];
-  LS.set('ind44_color', c);
+var marcaActual = '';
+function aplicarMarca(k) {
+  var m = marcaDe(k); k = MARCAS[k] ? k : MARCA_GRUPO; marcaActual = k;
+  var n = hexRgb(m.color), osc = function (v) { return Math.max(0, Math.round(v * 0.8)); }, R = document.documentElement.style;
+  R.setProperty('--acc', m.color); R.setProperty('--acc2', m.color2); R.setProperty('--acc-ink', m.tinta);
+  R.setProperty('--acc-d', 'rgb(' + osc(n[0]) + ',' + osc(n[1]) + ',' + osc(n[2]) + ')');
+  R.setProperty('--acc-soft', 'rgba(' + n.join(',') + ',.10)');
+  var lg = $('#logo'); if (lg) { lg.src = m.archivo; lg.alt = m.nombre; lg.classList.toggle('oscuro', !!m.oscuro); }
+  var tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = m.oscuro ? '#22262a' : m.color;
+  NARANJA = n;
+  LS.set('ind44_marca', k);
 }
-aplicarColor(LS.get('ind44_color'));
-var logoPDF = null;
-function cargarLogo() {
-  if (logoPDF !== null) return Promise.resolve(logoPDF);
+aplicarMarca(LS.get('ind44_marca') || MARCA_GRUPO);
+function imgMarca(k, clase) { var m = marcaDe(k); return '<img class="' + (clase || '') + (m.oscuro ? ' oscuro' : '') + '" src="' + m.archivo + '" alt="' + esc(m.nombre) + '">'; }
+var logosPDF = {};
+function cargarLogo(k) {
+  var m = marcaDe(k);
+  if (logosPDF[m.archivo] !== undefined) return Promise.resolve(logosPDF[m.archivo]);
   return new Promise(function (ok) {
     var im = new Image();
     im.onload = function () {
       try { var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0);
-        logoPDF = { data: c.toDataURL('image/png'), ratio: im.naturalWidth / im.naturalHeight }; } catch (e) { logoPDF = false; }
-      ok(logoPDF);
+        logosPDF[m.archivo] = { data: c.toDataURL('image/png'), ratio: im.naturalWidth / im.naturalHeight, oscuro: m.oscuro }; } catch (e) { logosPDF[m.archivo] = false; }
+      ok(logosPDF[m.archivo]);
     };
-    im.onerror = function () { logoPDF = false; ok(false); };
-    im.src = 'logo.png?v=' + Date.now();
+    im.onerror = function () { logosPDF[m.archivo] = false; ok(false); };
+    im.src = m.archivo;
   });
 }
 function criterioTxt(o) { return 'un mínimo de ' + o.minimo + '%' + (o.total ? ', es decir, ' + o.puntos + ' de ' + o.total + ' respuestas correctas' : ''); }
@@ -350,16 +459,16 @@ else vAcceso('ingresar');
 
 function entrar() {
   cargando('Cargando…');
-  return api('yo').then(function (r) { yo = r.perfil; empresas = r.empresas; aplicarColor(r.color); panel(); })
+  return api('yo').then(function (r) { yo = r.perfil; empresas = r.empresas; aplicarMarca(r.marca); panel(); })
     .catch(function (e) { if (token) { token = null; LS.set('ind44_tk', null); } vAcceso('ingresar', errMsg(e) === 'SESION' ? '' : errMsg(e)); });
 }
 
 /* ================= ACCESO ================= */
 function vAcceso(vista, aviso) {
   $('#nav').hidden = true; $('#who').textContent = '';
-  api('publico').then(function (r) { aplicarColor(r.color); }).catch(function () {});
+  aplicarMarca(MARCA_GRUPO);
   if (vista === 'ingresar') {
-    app.innerHTML = '<div class="card narrow"><h2>Ingresar</h2><p class="sub">Para expertos en prevención de riesgos y supervisores.</p>' +
+    app.innerHTML = '<div class="card narrow"><div class="login-logo">' + imgMarca(MARCA_GRUPO) + '</div><h2 style="text-align:center">Inducción D.S. N°44</h2><p class="sub" style="text-align:center">Acceso para expertos en prevención de riesgos y supervisores.</p>' +
       '<label for="aC">Correo</label><input id="aC" type="email" autocomplete="email">' +
       '<label for="aP">Contraseña</label><input id="aP" type="password" autocomplete="current-password">' +
       '<div class="err" id="aE">' + esc(aviso || '') + '</div>' +
@@ -433,7 +542,7 @@ function vRecuperar(correo) {
 /* ================= PANEL ================= */
 function esExperto() { return yo && yo.rol === 'experto'; }
 function panel() {
-  $('#who').innerHTML = esc(yo.nombre) + '<br>' + (yo.admin ? 'Administrador' : esExperto() ? 'Experto PRL' : 'Supervisor' + (yo.empresa ? ' · ' + esc(yo.empresa) : ''));
+  $('#who').innerHTML = '<b>' + esc(yo.nombre) + '</b>' + (yo.admin ? 'Administrador' : esExperto() ? 'Experto en prevención' : 'Supervisor' + (yo.empresa ? ' · ' + esc(yo.empresa) : ''));
   var tabs = yo.admin
     ? [['enviar', 'Enviar inducción'], ['cumplimiento', 'Cumplimiento'], ['equipo', 'Equipo'], ['config', 'Configuración'], ['cuenta', 'Cuenta']]
     : esExperto()
@@ -455,8 +564,8 @@ function fallo(e) { app.innerHTML = '<div class="card"><p class="err">' + esc(er
 
 /* ---- Enviar inducción ---- */
 function vEnviar() {
-  var emps = empresas;
-  var prueba = yo.admin ? '<div class="card" style="background:#fff"><h3 style="margin-top:0">Modo prueba</h3><p class="hint">Recorre la inducción tal como la ve la persona trabajadora. No se guarda ningún resultado ni se envían correos.</p><div class="row" style="margin-top:8px"><button class="btn" id="mP">Probar la inducción como trabajador</button></div></div>' : '';
+  var emps = empresas.filter(function (e) { return e.instalaciones.length; });
+  var prueba = yo.admin ? '<div class="card" style="background:#fff"><h3 style="margin-top:0">Modo prueba</h3><p class="hint">Recorre la inducción tal como la ve la persona trabajadora. No se guarda ningún resultado ni se envían correos.</p><div class="grid" style="align-items:end"><div><label for="mE">Razón social</label><select id="mE">' + empresas.map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(e.nombre) + '</option>'; }).join('') + '</select></div><div><button class="btn full" id="mP" style="margin-top:14px">Probar la inducción como trabajador</button></div></div></div>' : '';
   if (!emps.length) {
     app.innerHTML = '<div class="card"><h2>Enviar inducción</h2><p>' + (yo.admin ? 'Primero agrega razones sociales e instalaciones en <b>Configuración</b>.' : esExperto() ? 'Aún no hay razones sociales configuradas.' : 'Aún no tienes una razón social asignada. Pídeselo al administrador.') + '</p></div>';
     return;
@@ -470,7 +579,7 @@ function vEnviar() {
     '<div><label for="sT">Teléfono (WhatsApp)</label><input id="sT" type="tel" placeholder="+56 9 1234 5678"></div></div>' +
     '<p class="hint" style="margin-top:10px">Ingresa al menos el correo o el teléfono.</p>' +
     '<div class="err" id="sErr"></div><div class="row"><button class="btn pri full" id="sB">Generar y enviar</button></div><div id="sOut"></div></div>' + prueba;
-  if ($('#mP')) $('#mP').onclick = function () { iniciarTrabajador(true); };
+  if ($('#mP')) $('#mP').onclick = function () { iniciarTrabajador($('#mE').value || true); };
   $('#sE').onchange = function (e) { $('#sI').innerHTML = opts(emps[+e.target.value]); };
   $('#sB').onclick = function () {
     var b = this, correo = $('#sC').value.trim().toLowerCase(), tel = $('#sT').value.trim();
@@ -495,7 +604,7 @@ function vEnviar() {
 }
 
 /* ---- Cumplimiento / Mis inducciones ---- */
-var D = null, ajustesCache = null;
+var D = null;
 function vCumplimiento() {
   cargando('Cargando inducciones…');
   api('datos').then(function (d) {
@@ -567,7 +676,7 @@ function vCumplimiento() {
         .map(function (k) { return '<div class="kpi ' + (k[2] || '') + '"><b>' + esc(k[0]) + '</b><span>' + k[1] + '</span></div>'; }).join('');
       var grupo = function (titulo, filas, conEmpresa) {
         return '<h3 style="margin-top:0">' + titulo + '</h3><div class="list">' + filas.map(function (x) {
-          return '<div class="it"><div class="top"><b>' + esc(conEmpresa ? x.instalacion : x.empresa) + '</b><b>' + x.cumplimiento + '%</b></div>' +
+          return '<div class="it"><div class="top"><b>' + (conEmpresa ? '' : imgMarca(x.marca, 'minilogo')) + esc(conEmpresa ? x.instalacion : x.empresa) + '</b><b>' + x.cumplimiento + '%</b></div>' +
             '<div class="meta">' + (conEmpresa ? esc(x.empresa) + ' · ' : '') + x.aprobados + ' de ' + x.enviados + ' aprobadas · ' + x.pendientes + ' pendientes · ' + x.reprobados + ' reprobadas</div>' +
             '<div class="meter" style="margin-top:6px"><i style="width:' + x.cumplimiento + '%"></i></div></div>';
         }).join('') + '</div>';
@@ -578,7 +687,7 @@ function vCumplimiento() {
       $('#tPer').innerHTML = c.personas.length ? c.personas.slice(0, 300).map(function (p, k) {
         return '<div class="it"><div class="top"><b>' + esc(p.nombre) + '</b><span class="tag ' + p.estado + '">' + p.estado + (p.pct != null ? ' ' + p.pct + '%' : '') + '</span></div>' +
           '<div class="meta">' + (p.rut ? 'RUT ' + esc(p.rut) + ' · ' : '') + (p.cargo ? esc(p.cargo) + ' · ' : '') + esc(p.empresa) + ' · ' + esc(p.instalacion) + '</div>' +
-          '<div class="meta">Enviada ' + esc(fmtFecha(p.enviado)) + (p.fecha ? ' · Rendida ' + esc(fmtFecha(p.fecha, true)) : '') + ' · Sup. ' + esc(p.supervisor) + (p.intentos > 1 ? ' · ' + p.intentos + ' intentos' : '') + '</div>' +
+          '<div class="meta">' + (p.fecha ? 'Inducción ' + esc(fmtFecha(p.fecha, true)) + (fmtDuracion(p.duracion, d.tiempo) ? ' · ' + esc(fmtDuracion(p.duracion, d.tiempo)) : '') : 'Enviada ' + esc(fmtFecha(p.enviado)) + ' · sin rendir') + ' · Supervisor: ' + esc(p.supervisor) + (p.apr ? ' · APR: ' + esc(p.apr) : '') + (p.intentos > 1 ? ' · ' + p.intentos + ' intentos' : '') + '</div>' +
           '<div class="row" style="margin-top:8px">' + (p.resultado ? '<button class="btn sm" data-cert="' + k + '">Certificado PDF</button>' : '') +
           (p.estado !== 'Aprobado' ? '<button class="btn sm" data-re="' + k + '">Reenviar link</button>' : '') +
           (yo.admin ? '<button class="btn sm peligro" data-borrar="' + k + '">Eliminar</button>' : '') + '</div></div>';
@@ -611,8 +720,11 @@ function vCumplimiento() {
         var b = this;
         if (!actual.c.total.enviados) { toast('No hay personas con estos filtros.'); return; }
         busy(b, true, 'Generando…');
-        Promise.all([libsInformes(), cargarLogo()]).then(function (x) {
-          var doc = informePDF(window.jspdf.jsPDF, autoTableFn, actual.c, { titulo: titulos[actual.tipo] + ' – Inducción D.S. N°44', filtro: actual.filtro, logo: x[1] });
+        var mk = actual.c.porEmpresa.length === 1 ? actual.c.porEmpresa[0].marca : MARCA_GRUPO;
+        Promise.all([libsInformes(), cargarLogo(mk)]).then(function (x) {
+          var prev = NARANJA; NARANJA = hexRgb(marcaDe(mk).oscuro ? '#22262a' : marcaDe(mk).color);
+          var doc = informePDF(window.jspdf.jsPDF, autoTableFn, actual.c, { titulo: titulos[actual.tipo] + ' – Inducción D.S. N°44', filtro: actual.filtro, logo: x[1], tiempo: d.tiempo });
+          NARANJA = prev;
           descargar(nombreArch() + '.pdf', doc.output('blob')); busy(b, false);
         }).catch(function (e) { toast(errMsg(e)); busy(b, false); });
       };
@@ -621,7 +733,7 @@ function vCumplimiento() {
         if (!actual.c.total.enviados) { toast('No hay personas con estos filtros.'); return; }
         busy(b, true, 'Generando…');
         libsInformes().then(function () {
-          var out = XLSX.write(informeExcel(XLSX, actual.c), { bookType: 'xlsx', type: 'array' });
+          var out = XLSX.write(informeExcel(XLSX, actual.c, d.tiempo), { bookType: 'xlsx', type: 'array' });
           descargar(nombreArch() + '.xlsx', new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); busy(b, false);
         }).catch(function (e) { toast(errMsg(e)); busy(b, false); });
       };
@@ -635,11 +747,12 @@ function vCumplimiento() {
 }
 function certificado(r, b) {
   busy(b, true, 'Generando…');
-  Promise.all([libsInformes(), cargarLogo()]).then(function (x) {
-    var doc = certificadoPDF(window.jspdf.jsPDF, r, { logo: x[1] });
+  Promise.all([libsInformes(), cargarLogo(r.marca)]).then(function (x) {
+    var doc = certificadoPDF(window.jspdf.jsPDF, r, { logo: x[1], tiempo: (D && D.tiempo) || tiempoCfg });
     descargar('Certificado ' + (r.aprobado ? 'aprobación' : 'reprobación') + ' DS44 - ' + r.nombre + ' - ' + r.rut + '.pdf', doc.output('blob')); busy(b, false);
   }).catch(function (e) { toast(errMsg(e)); busy(b, false); });
 }
+var tiempoCfg = { modo: 'fijo', fijo: 60 };
 function reenviar(p, b) {
   var l = D.links.filter(function (x) { return x.id === p.linkId; })[0]; if (!l) return;
   var url = appUrl() + '?i=' + l.codigo;
@@ -707,12 +820,11 @@ function vConfig() {
   api('config').then(function (x) {
     if (tab !== 'config') return;
     var aj = x.ajustes || {};
-    ajustesCache = aj;
-    app.innerHTML = '<div class="card"><h2>Configuración</h2><p class="sub">Aplica a todas las inducciones que se envíen desde ahora.</p>' +
-      '<h3>Razones sociales e instalaciones</h3><p class="hint">Primera línea: la razón social. Debajo, una instalación por línea. Deja una línea en blanco entre razones sociales. Lo que borres queda desactivado (el historial se conserva).</p>' +
-      '<textarea id="cEmp" style="min-height:260px">' + esc(x.empresas.map(function (e) { return [e.nombre].concat(e.instalaciones.map(function (i) { return i.nombre; })).join('\n'); }).join('\n\n')) + '</textarea>' +
-      '<h3>Cargos de las personas trabajadoras</h3><p class="hint">Uno por línea. La persona trabajadora elige el suyo de esta lista, según su contrato de trabajo.</p>' +
-      '<textarea id="cCar" style="min-height:190px">' + esc((x.cargos || []).join('\n')) + '</textarea>' +
+    tiempoCfg = { modo: aj.tiempo_modo || 'fijo', fijo: aj.tiempo_fijo || 60 };
+    var emps = x.empresas.map(function (e) { return { id: e.id, nombre: e.nombre, marca: e.marca, aprId: e.aprId, inst: e.instalaciones.map(function (i) { return i.nombre; }).join('\n'), cargos: (e.cargos || []).join('\n') }; });
+    app.innerHTML = '<div class="card"><h2>Configuración</h2><p class="sub">Los cambios se aplican a las inducciones que se envíen desde ahora.</p>' +
+      '<h3>Razones sociales</h3><p class="hint">Cada razón social tiene su logo (colores de la app, correos y certificados), su APR a cargo, sus instalaciones y los cargos de sus personas trabajadoras. Una razón social sin instalaciones no aparece para enviar inducciones.</p>' +
+      '<div id="eLista"></div><div class="row"><button class="btn" id="eAdd">+ Agregar razón social</button></div>' +
       '<h3>Videos de la inducción</h3><p class="hint">En YouTube, abre el video → <b>Compartir</b> → <b>Copiar</b>. Pega el link aquí y presiona <b>Agregar</b>: el título y la imagen se completan solos.</p>' +
       '<div class="vadd"><input id="vNuevo" type="url" placeholder="https://youtu.be/…"><button class="btn pri" id="vAdd">Agregar</button></div>' +
       '<div class="err" id="vErr"></div>' +
@@ -720,25 +832,47 @@ function vConfig() {
       '<div class="list" id="vLista"></div>' +
       '<h3>Preguntas de la prueba</h3><p class="hint">Primera línea: la pregunta. Debajo, una alternativa por línea; marca la correcta con <b>*</b> al inicio. Línea en blanco entre preguntas.</p>' +
       '<textarea id="cPre" style="min-height:320px">' + esc(x.preguntas.map(function (q) { return [q.p].concat(q.o.map(function (o, j) { return (j === q.c ? '*' : '') + o; })).join('\n'); }).join('\n\n')) + '</textarea>' +
-      '<h3>Aprobación e informes</h3><div class="grid">' +
+      '<h3>Aprobación, tiempo de inducción e informes</h3><div class="grid">' +
       '<div><label for="cMin">Porcentaje mínimo de aprobación</label><input id="cMin" type="number" min="1" max="100" value="' + esc(aj.minimo || 78) + '"></div>' +
-      '</div>' +
+      '<div><label for="cTm">Tiempo de inducción que se informa</label><select id="cTm"><option value="fijo"' + (aj.tiempo_modo !== 'real' ? ' selected' : '') + '>Duración fija del programa</option><option value="real"' + (aj.tiempo_modo === 'real' ? ' selected' : '') + '>Tiempo real registrado (redondeado a 5 min)</option></select></div>' +
+      '<div id="cTfBox"' + (aj.tiempo_modo === 'real' ? ' hidden' : '') + '><label for="cTf">Duración del programa (minutos)</label><input id="cTf" type="number" min="5" max="480" value="' + esc(aj.tiempo_fijo || 60) + '"></div></div>' +
+      '<p class="hint">El tiempo real se mide desde que la persona abre la inducción hasta que envía la prueba.</p>' +
       '<label for="cRes">Otros correos que reciben el resumen semanal (separados por coma)</label><input id="cRes" value="' + esc(aj.correos_resumen || '') + '" placeholder="gerencia@empresa.cl, rrhh@empresa.cl">' +
-      '<p class="hint">Los expertos activos siempre reciben el resumen semanal (lunes 8:00) y el certificado de cada persona que rinde la prueba (aprobada o reprobada).</p>' +
+      '<p class="hint">Los expertos activos siempre reciben el resumen semanal (lunes 8:00) y el certificado de cada persona que rinde la prueba.</p>' +
       '<label class="chk"><input type="checkbox" id="cCt"' + (aj.cert_trabajador !== false ? ' checked' : '') + '> Enviar copia del certificado a la persona trabajadora (si dejó su correo)</label>' +
-      '<h3>Marca</h3><div class="grid"><div><label for="cCol">Color principal (app, correos, certificados e informes)</label><input id="cCol" type="color" value="' + esc(aj.color || '#e4572e') + '" style="padding:4px;height:50px"></div>' +
-      '<div><label>Logo</label><div class="logoprev">' + '<img src="logo.png?v=' + Date.now() + '" alt="" onerror="this.replaceWith(document.createTextNode(\'Aún no hay logo: sube logo.png a GitHub.\'))">' + '</div></div></div>' +
-      '<p class="hint">El logo es el archivo <b>logo.png</b> del repositorio de GitHub. Para cambiarlo, sube otro archivo con ese mismo nombre.</p>' +
       '<div class="err" id="cE"></div><div class="row"><button class="btn pri full" id="cB">Guardar configuración</button></div></div>' +
       '<div class="card peligro-zona"><h3 style="margin-top:0">Dejar la app en blanco</h3><p class="hint">Borra <b>todas</b> las inducciones enviadas y sus resultados (por ejemplo, las de prueba antes de presentar la app). No borra las cuentas ni la configuración. No se puede deshacer.</p>' +
       '<label for="bTxt">Escribe BORRAR para confirmar</label><input id="bTxt" autocomplete="off"><div class="row"><button class="btn peligro" id="bBtn">Borrar todas las inducciones</button></div></div>';
-    $('#cCol').oninput = function () { aplicarColor(this.value); };
+    $('#cTm').onchange = function () { $('#cTfBox').hidden = this.value !== 'fijo'; };
     $('#bBtn').onclick = function () {
       var b = this; if ($('#bTxt').value.trim().toUpperCase() !== 'BORRAR') { toast('Escribe BORRAR para confirmar.'); return; }
       busy(b, true, 'Borrando…');
       api('borrarInducciones', { confirmacion: 'BORRAR' }).then(function () { $('#bTxt').value = ''; toast('Listo: la app quedó sin inducciones.'); busy(b, false); })
         .catch(function (e) { toast(errMsg(e)); busy(b, false); });
     };
+    /* ---- editor de razones sociales ---- */
+    var opcMarcas = function (sel) { return x.marcas.map(function (m) { return '<option value="' + m.clave + '"' + (m.clave === sel ? ' selected' : '') + '>' + esc(m.nombre) + '</option>'; }).join(''); };
+    var opcApr = function (sel) { return '<option value="">— Sin asignar —</option>' + x.expertos.map(function (u) { return '<option value="' + esc(u.id) + '"' + (u.id === sel ? ' selected' : '') + '>' + esc(u.nombre) + '</option>'; }).join(''); };
+    var pintaEmps = function () {
+      $('#eLista').innerHTML = emps.map(function (e, k) {
+        return '<div class="emp" data-k="' + k + '"><div class="cab">' + imgMarca(e.marca) + '<button class="btn sm peligro" data-q>Quitar</button></div>' +
+          '<div class="grid"><div><label>Nombre de la razón social</label><input data-f="nombre" value="' + esc(e.nombre) + '"></div>' +
+          '<div><label>Logo y colores</label><select data-f="marca">' + opcMarcas(e.marca) + '</select></div>' +
+          '<div><label>APR a cargo (experto en prevención)</label><select data-f="aprId">' + opcApr(e.aprId) + '</select></div></div>' +
+          '<div class="grid"><div><label>Instalaciones (una por línea)</label><textarea data-f="inst" style="min-height:140px">' + esc(e.inst) + '</textarea></div>' +
+          '<div><label>Cargos (uno por línea)</label><textarea data-f="cargos" style="min-height:140px">' + esc(e.cargos) + '</textarea></div></div></div>';
+      }).join('') || '<p class="hint">No hay razones sociales.</p>';
+      $('#eLista').querySelectorAll('.emp').forEach(function (el) {
+        var k = +el.dataset.k;
+        el.querySelectorAll('[data-f]').forEach(function (f) { f.oninput = f.onchange = function () { emps[k][f.dataset.f] = f.value; if (f.dataset.f === 'marca') pintaEmps(); }; });
+        el.querySelector('[data-q]').onclick = function () {
+          if (!confirm('¿Quitar "' + (emps[k].nombre || 'esta razón social') + '"? Queda desactivada; su historial de inducciones se conserva.')) return;
+          emps.splice(k, 1); pintaEmps();
+        };
+      });
+    };
+    $('#eAdd').onclick = function () { emps.push({ id: '', nombre: '', marca: MARCA_GRUPO, aprId: '', inst: '', cargos: '' }); pintaEmps(); var l = $('#eLista').lastElementChild; if (l) l.scrollIntoView({ block: 'center' }); };
+    pintaEmps();
     /* ---- editor de videos ---- */
     var vids = x.videos.map(function (v) { return { t: v.t, u: v.u, estado: '' }; });
     var pintaVids = function () {
@@ -790,12 +924,12 @@ function vConfig() {
 
     $('#cB').onclick = function () {
       var err = '';
-      var emps = bloques($('#cEmp').value).map(function (b) { return { nombre: b[0], instalaciones: b.slice(1) }; });
-      if (emps.some(function (e) { return !e.instalaciones.length; })) err = 'Cada razón social necesita al menos una instalación debajo.';
+      var lineas = function (t) { return String(t || '').split('\n').map(function (z) { return z.trim(); }).filter(Boolean); };
+      var empresasG = emps.map(function (e) { return { id: e.id, nombre: e.nombre.trim(), marca: e.marca, aprId: e.aprId, instalaciones: lineas(e.inst), cargos: lineas(e.cargos) }; });
+      if (empresasG.some(function (e) { return !e.nombre; })) err = 'Hay una razón social sin nombre.';
       var videos = vids.filter(function (v) { return v.t.trim(); }).map(function (v) { return { t: v.t.trim(), u: (v.u || '').trim() }; });
       if (!err && vids.some(function (v) { return !v.t.trim() && v.u; })) err = 'Hay un video sin título: escríbele uno o quítalo (revisa los marcados en rojo).';
       if (!err && videos.some(function (v) { return v.u && !ytId(v.u); })) err = 'Hay un link de video que no es de YouTube.';
-      var cargos = $('#cCar').value.split('\n').map(function (c) { return c.trim(); }).filter(Boolean);
       var preguntas = bloques($('#cPre').value).map(function (b, i) {
         var k = -1, o = b.slice(1).map(function (z, j) { if (/^\*/.test(z)) k = j; return z.replace(/^\*\s*/, ''); });
         if (!err && (o.length < 2 || k < 0)) err = 'Revisa la pregunta ' + (i + 1) + ': necesita al menos 2 alternativas y una marcada con *.';
@@ -805,9 +939,10 @@ function vConfig() {
       if (err) { $('#cE').textContent = err; return; }
       $('#cE').textContent = '';
       var b = this; busy(b, true, 'Guardando…');
-      api('guardarConfig', { config: { empresas: emps, videos: videos, preguntas: preguntas, cargos: cargos, minimo: +$('#cMin').value || 78, color: $('#cCol').value, correos_resumen: $('#cRes').value.trim(), cert_trabajador: $('#cCt').checked } })
-        .then(function () { ajustesCache = null; return api('yo'); })
-        .then(function (r) { empresas = r.empresas; toast('Configuración guardada'); busy(b, false); })
+      api('guardarConfig', { config: { empresas: empresasG, videos: videos, preguntas: preguntas, minimo: +$('#cMin').value || 78, tiempo_modo: $('#cTm').value, tiempo_fijo: +$('#cTf').value || 60,
+        correos_resumen: $('#cRes').value.trim(), cert_trabajador: $('#cCt').checked } })
+        .then(function () { return api('yo'); })
+        .then(function (r) { empresas = r.empresas; toast('Configuración guardada'); busy(b, false); vConfig(); })
         .catch(function (e) { $('#cE').textContent = errMsg(e); busy(b, false); });
     };
   }).catch(fallo);
@@ -834,10 +969,10 @@ function iniciarTrabajador(prueba) {
   $('#nav').hidden = true;
   tw = { step: 0, d: {}, prog: [], resp: [], res: null, prueba: !!prueba };
   cargando(prueba ? 'Preparando el modo prueba…' : 'Cargando tu inducción…');
-  (prueba ? api('induccionPrueba') : api('induccion', { codigo: CODIGO })).then(function (r) {
+  (prueba ? api('induccionPrueba', { empresaId: typeof prueba === 'string' ? prueba : '' }) : api('induccion', { codigo: CODIGO })).then(function (r) {
     ind = r;
     if (!ind) { app.innerHTML = '<div class="card narrow"><h2>Link no válido</h2><p>Este link no existe o ya no está activo. Pide uno nuevo a tu supervisor.</p></div>'; return; }
-    aplicarColor(ind.color);
+    aplicarMarca(ind.marca); tw.inicio = Date.now();
     tw.d = prueba ? { nombre: 'Persona de prueba', rut: '11.111.111-1', cargo: (ind.cargos || [])[0] || 'Cargo de prueba', correo: '', telefono: '' }
                   : { nombre: ind.trabajador || '', correo: ind.correo || '', telefono: ind.telefono || '' };
     tw.prog = ind.videos.map(function () { return { seg: 0, pct: 0, visto: false }; });
@@ -845,7 +980,7 @@ function iniciarTrabajador(prueba) {
     pasoT();
   }).catch(function (e) { app.innerHTML = '<div class="card narrow"><h2>No se pudo cargar</h2><p>' + esc(errMsg(e)) + '</p></div>'; });
 }
-function salirPrueba() { pararPlayer(); panel(); }
+function salirPrueba() { pararPlayer(); aplicarMarca(yo && yo.rol === 'supervisor' ? marcaActual : MARCA_GRUPO); entrar(); }
 function pasoT() {
   pararPlayer();
   var names = ['Datos', 'Videos', 'Prueba', 'Resultado'];
@@ -856,7 +991,7 @@ function pasoT() {
   scrollTo(0, 0);
 }
 function tDatos() {
-  $('#tb').innerHTML = '<h2>Inducción de seguridad</h2><p class="sub">Razón social: <b id="xE"></b><br>Instalación: <b id="xI"></b></p>' +
+  $('#tb').innerHTML = '<div class="cabtrab">' + imgMarca(ind.marca) + '</div><h2>Inducción de seguridad</h2><p class="sub">Razón social: <b id="xE"></b><br>Instalación: <b id="xI"></b></p>' +
     '<p>Verás ' + ind.videos.length + ' videos y luego responderás una prueba de ' + ind.total + ' preguntas. Para aprobar necesitas ' + esc(criterioTxt(ind)) + '.</p>' +
     '<div class="grid"><div><label for="tN">Nombre completo</label><input id="tN" autocomplete="name"></div>' +
     '<div><label for="tR">RUT</label><input id="tR" placeholder="12.345.678-9"></div>' +
@@ -940,7 +1075,7 @@ function tPrueba() {
     if (falta >= 0) { $('#tE').textContent = 'Falta responder la pregunta ' + (falta + 1) + '.'; document.getElementsByName('q' + falta)[0].scrollIntoView({ block: 'center' }); return; }
     if (!$('#tOk').checked) { $('#tE').textContent = 'Marca "Estoy de acuerdo" para enviar.'; return; }
     var b = this; busy(b, true, 'Enviando…');
-    api('enviarPrueba', { codigo: CODIGO, prueba: tw.prueba, datos: tw.d, respuestas: tw.resp }).then(function (r) { tw.res = r; tw.step = 3; pasoT(); })
+    api('enviarPrueba', { codigo: CODIGO, prueba: tw.prueba, empresaId: ind.empresaId || '', duracion: Math.max(1, Math.round((Date.now() - (tw.inicio || Date.now())) / 60000)), datos: tw.d, respuestas: tw.resp }).then(function (r) { tw.res = r; tw.step = 3; pasoT(); })
       .catch(function (e) { $('#tE').textContent = errMsg(e); busy(b, false); });
   };
 }
