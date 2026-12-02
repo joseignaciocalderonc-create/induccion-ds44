@@ -111,6 +111,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box
 .big{font:800 clamp(52px,13vw,76px)/1 var(--f-tit)}
 .fb{border-left:3px solid var(--ok);padding-left:12px!important;margin:6px 0}.fb.mal{border-left-color:var(--bad)}
 details summary{cursor:pointer;color:var(--acc);font-weight:600;padding:6px 0}
+.fono{display:flex;align-items:stretch}.fono span{display:flex;align-items:center;padding:0 12px;background:#f3f5f9;border:1px solid var(--line2);border-right:0;border-radius:10px 0 0 10px;font-weight:600;color:#384152;white-space:nowrap}
+.fono input{border-radius:0 10px 10px 0}
+input.mal{border-color:var(--bad);box-shadow:0 0 0 3px rgba(179,38,30,.12)}
+.instchk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:0 12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .chip{font:600 13px var(--f-txt);min-height:36px;padding:6px 14px;border-radius:99px;border:1px solid var(--line2);background:#fff;color:#384152;cursor:pointer}
 .chip.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
@@ -156,7 +160,7 @@ details summary{cursor:pointer;color:var(--acc);font-weight:600;padding:6px 0}
    CONFIGURACIÓN: pega aquí la URL de tu servidor Apps Script
    (Implementar > Gestionar implementaciones > URL que termina en /exec)
    ============================================================ */
-var SERVIDOR = 'https://script.google.com/macros/s/AKfycbzilapkCdq8jGAjRvWaUul59FCgx2PPbo3P82svsAdBnqroE99ICUutSsddQqptfA9G/exec';
+var SERVIDOR = '';
 
 /* ===== CÓDIGO COMPARTIDO: marcas, cumplimiento, informes (PDF/Excel) y certificado ===== */
 var MARCAS = {
@@ -338,35 +342,45 @@ function certificadoPDF(jsPDF, r, opciones) {
   doc.text(r.buenas + ' de ' + r.total + ' respuestas correctas · mínimo exigido ' + r.minimo + '%', W / 2, y + 11, { align: 'center' });
   // tablas de datos
   y += 28;
+  var compacto = (r.videos || []).length > 10, paso = compacto ? 4.6 : 5.2, sep = compacto ? 1.1 : 1.6;
   var seccion = function (titulo, filas) {
     doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(mc[0], mc[1], mc[2]); doc.text(titulo.toUpperCase(), 18, y); y += 2.5;
     doc.setDrawColor(mc[0], mc[1], mc[2]); doc.setLineWidth(0.5); doc.line(18, y, W - 18, y); y += 6;
     filas.forEach(function (f) {
       doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(GRIS[0], GRIS[1], GRIS[2]); doc.text(f[0], 18, y);
       doc.setTextColor(TINTA[0], TINTA[1], TINTA[2]); doc.setFont('helvetica', 'bold');
-      var l = doc.splitTextToSize(String(f[1] || '—'), W - 18 - 75); doc.text(l, 75, y); y += 5.2 * l.length + 1.6;
+      var l = doc.splitTextToSize(String(f[1] || '—'), W - 18 - 75); doc.text(l, 75, y); y += paso * l.length + sep;
       doc.setDrawColor(LINEA[0], LINEA[1], LINEA[2]); doc.setLineWidth(0.2); doc.line(18, y - 4.2, W - 18, y - 4.2);
     });
-    y += 5;
+    y += compacto ? 3 : 5;
   };
   seccion('Persona trabajadora', [['Nombre', r.nombre], ['RUT', r.rut], ['Cargo', r.cargo]]);
   seccion('Datos de la inducción', [['Razón social', r.empresa], ['Instalación', r.instalacion], ['Fecha', fmtFecha(r.fecha)], ['Hora', fmtHora(r.fecha)],
     ['Tiempo de inducción', fmtDuracion(r.duracion, opciones.tiempo) || '—'], ['Supervisor a cargo', r.supervisor], ['APR a cargo', r.apr]]);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(TINTA[0], TINTA[1], TINTA[2]);
+  var dec = doc.splitTextToSize(ok
+    ? 'Se certifica que la persona trabajadora individualizada recibió la información de los riesgos laborales (artículo 15 del D.S. N°44) y aprobó la evaluación de toma de conocimiento.'
+    : 'La persona trabajadora individualizada recibió la información de los riesgos laborales (artículo 15 del D.S. N°44) y no alcanzó el porcentaje mínimo exigido en la evaluación de toma de conocimiento, por lo que debe volver a realizarla.', W - 36);
+  doc.text(dec, 18, y); y += 5 * dec.length + 6;
   if ((r.videos || []).length) {
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(mc[0], mc[1], mc[2]); doc.text('CONTENIDOS DE LA INDUCCIÓN', 18, y); y += 2.5;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(mc[0], mc[1], mc[2]); doc.text('TEMAS TRATADOS EN LA INDUCCIÓN', 18, y); y += 2.5;
     doc.setDrawColor(mc[0], mc[1], mc[2]); doc.setLineWidth(0.5); doc.line(18, y, W - 18, y); y += 6;
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(TINTA[0], TINTA[1], TINTA[2]);
-    r.videos.forEach(function (v) { var l = doc.splitTextToSize('•  ' + v, W - 44); doc.text(l, 20, y); y += 5 * l.length; });
-    y += 5;
+    var fs = r.videos.length > 12 ? 8.3 : 9.5, lh = fs * 0.42;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(fs); doc.setTextColor(TINTA[0], TINTA[1], TINTA[2]);
+    r.videos.forEach(function (v, i) {
+      var l = doc.splitTextToSize(v, W - 48);
+      if (y + lh * l.length > H - 19) { doc.addPage(); y = 20; doc.setFontSize(fs); doc.setTextColor(TINTA[0], TINTA[1], TINTA[2]); }
+      doc.text((i + 1) + '.', 20, y); doc.text(l, 27, y); y += lh * l.length + (compacto ? 0.6 : 1.2);
+    });
   }
-  doc.setFontSize(10); doc.setTextColor(TINTA[0], TINTA[1], TINTA[2]);
-  doc.text(doc.splitTextToSize(ok
-    ? 'Se certifica que la persona trabajadora individualizada realizó la inducción de información de los riesgos laborales (D.S. N°44) y aprobó la evaluación de toma de conocimiento.'
-    : 'La persona trabajadora individualizada realizó la inducción de información de los riesgos laborales (D.S. N°44) y no alcanzó el porcentaje mínimo exigido en la evaluación de toma de conocimiento, por lo que debe volver a realizarla.', W - 36), 18, Math.min(y, H - 40));
+  var paginas = doc.getNumberOfPages();
+  for (var pg = 1; pg <= paginas; pg++) {
+    doc.setPage(pg);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(GRIS[0], GRIS[1], GRIS[2]);
   doc.setDrawColor(LINEA[0], LINEA[1], LINEA[2]); doc.line(18, H - 16, W - 18, H - 16);
   doc.text('Código de verificación: ' + String(r.id || '').slice(1, 9).toUpperCase(), 18, H - 10);
-  doc.text('Emitido el ' + fmtFecha(new Date(), true), W - 18, H - 10, { align: 'right' });
+  doc.text('Emitido el ' + fmtFecha(new Date(), true) + (paginas > 1 ? '  ·  Página ' + pg + ' de ' + paginas : ''), W - 18, H - 10, { align: 'right' });
+  }
   return doc;
 }
 
@@ -379,6 +393,18 @@ function toast(m) { var t = $('#toast'); t.textContent = m; t.classList.add('on'
 function busy(b, on, t) { if (!b) return; if (on) { b.dataset.t = b.textContent; b.textContent = t || 'Procesando…'; b.disabled = true; } else { b.textContent = b.dataset.t || b.textContent; b.disabled = false; } }
 function appUrl() { return location.origin + location.pathname; }
 function rutOK(r) { r = String(r).replace(/[^0-9kK]/g, '').toUpperCase(); if (!/^\d{7,8}[\dK]$/.test(r)) return false; var s = 0, m = 2; for (var i = r.length - 2; i >= 0; i--) { s += +r[i] * m; m = m === 7 ? 2 : m + 1; } var d = 11 - s % 11; return r.slice(-1) === (d === 11 ? '0' : d === 10 ? 'K' : String(d)); }
+/* Teléfono: el +56 9 va fijo; se escriben solo los 8 dígitos. */
+function fonoHtml(id, valor) { return '<div class="fono"><span>+56 9</span><input id="' + id + '" type="tel" inputmode="numeric" autocomplete="tel-local" maxlength="12" placeholder="1234 5678" value="' + esc(fono8(valor)) + '"></div>'; }
+function fono8(t) { var d = String(t || '').replace(/\D/g, ''); if (d.length === 11 && d.indexOf('569') === 0) d = d.slice(3); else if (d.length === 9 && d[0] === '9') d = d.slice(1); d = d.slice(0, 8); return d.length > 4 ? d.slice(0, 4) + ' ' + d.slice(4) : d; }
+function fonoVal(el) { var d = el.value.replace(/\D/g, ''); return d.length === 8 ? '+56 9 ' + d.slice(0, 4) + ' ' + d.slice(4) : ''; }
+function fonoActivar(el) { if (el) el.addEventListener('input', function () { var v = fono8(el.value); if (v !== el.value) el.value = v; }); }
+/* RUT: se formatea solo (puntos y guion) y se valida el dígito verificador. */
+function rutFmt(r) { r = String(r || '').replace(/[^0-9kK]/g, '').toUpperCase().replace(/K(?=.)/g, '').slice(0, 9); if (r.length < 2) return r; var c = r.slice(0, -1).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); return c + '-' + r.slice(-1); }
+function rutActivar(el, aviso) {
+  if (!el) return;
+  el.addEventListener('input', function () { var v = rutFmt(el.value); if (v !== el.value) el.value = v; if (aviso) aviso.textContent = ''; el.classList.remove('mal'); });
+  el.addEventListener('blur', function () { if (el.value && !rutOK(el.value)) { el.classList.add('mal'); if (aviso) aviso.textContent = 'El RUT no es válido: revisa los números y el dígito verificador.'; } });
+}
 function telWa(t) { var d = String(t || '').replace(/\D/g, ''); if (d.length === 9 && d[0] === '9') d = '56' + d; if (d.length === 8) d = '569' + d; return d.length >= 10 ? d : ''; }
 function descargar(nombre, blob) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
 function copiar(texto) { (navigator.clipboard ? navigator.clipboard.writeText(texto) : Promise.reject()).then(function () { toast('Copiado'); }, function () { toast('No se pudo copiar; mantén presionado el texto para copiarlo.'); }); }
@@ -490,13 +516,14 @@ function vAcceso(vista, aviso) {
     '<div id="rEmpBox"><label for="rEmp">Razón social a la que perteneces</label><select id="rEmp"><option value="">Cargando…</option></select></div>' +
     '<label for="rN">Nombre completo</label><input id="rN" autocomplete="name">' +
     '<label for="rC">Correo</label><input id="rC" type="email" autocomplete="email">' +
-    '<label for="rT">Teléfono</label><input id="rT" type="tel" autocomplete="tel" placeholder="+56 9 1234 5678">' +
+    '<label for="rT">Teléfono</label>' + fonoHtml('rT') +
     '<div id="rRegBox" hidden><label for="rReg">N° de registro SEREMI (opcional)</label><input id="rReg"></div>' +
     '<label for="rP">Contraseña (mínimo 8 caracteres)</label><input id="rP" type="password" autocomplete="new-password">' +
     '<label for="rP2">Repite la contraseña</label><input id="rP2" type="password" autocomplete="new-password">' +
     '<div class="err" id="rE"></div><div class="row"><button class="btn pri full" id="rB">Crear cuenta</button></div>' +
     '<div class="row"><button class="btn full" id="rV">Ya tengo cuenta</button></div>' +
     '<p class="hint" style="margin-top:12px">Tu cuenta queda pendiente hasta que el administrador la apruebe.</p></div>';
+  fonoActivar($('#rT'));
   $('#rRol').onchange = function (e) { var ex = e.target.value === 'experto'; $('#rRegBox').hidden = !ex; $('#rEmpBox').hidden = ex; };
   api('publico').then(function (r) {
     $('#rEmp').innerHTML = '<option value="">Elige tu razón social</option>' + r.empresas.map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(e.nombre) + '</option>'; }).join('');
@@ -508,7 +535,7 @@ function vAcceso(vista, aviso) {
     if ($('#rP').value !== $('#rP2').value) { $('#rE').textContent = 'Las contraseñas no coinciden.'; return; }
     var b = $('#rB'); busy(b, true, 'Creando…');
     var correo = $('#rC').value, pass = $('#rP').value;
-    api('registrar', { rol: $('#rRol').value, empresaId: $('#rEmp').value, nombre: $('#rN').value, correo: correo, telefono: $('#rT').value, registro: $('#rReg').value, pass: pass })
+    api('registrar', { rol: $('#rRol').value, empresaId: $('#rEmp').value, nombre: $('#rN').value, correo: correo, telefono: fonoVal($('#rT')), registro: $('#rReg').value, pass: pass })
       .then(function (r) {
         if (r.activo) return api('ingresar', { correo: correo, pass: pass }).then(function (x) { token = x.token; LS.set('ind44_tk', token); return entrar(); });
         app.querySelector('.card').innerHTML = '<h2>Cuenta creada</h2><p>' + esc(r.mensaje) + '</p><div class="row"><button class="btn pri full" id="rI">Ir a ingresar</button></div>';
@@ -564,30 +591,36 @@ function fallo(e) { app.innerHTML = '<div class="card"><p class="err">' + esc(er
 
 /* ---- Enviar inducción ---- */
 function vEnviar() {
-  var emps = empresas.filter(function (e) { return e.instalaciones.length; });
+  var emps = empresas;
   var prueba = yo.admin ? '<div class="card" style="background:#fff"><h3 style="margin-top:0">Modo prueba</h3><p class="hint">Recorre la inducción tal como la ve la persona trabajadora. No se guarda ningún resultado ni se envían correos.</p><div class="grid" style="align-items:end"><div><label for="mE">Razón social</label><select id="mE">' + empresas.map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(e.nombre) + '</option>'; }).join('') + '</select></div><div><button class="btn full" id="mP" style="margin-top:14px">Probar la inducción como trabajador</button></div></div></div>' : '';
   if (!emps.length) {
     app.innerHTML = '<div class="card"><h2>Enviar inducción</h2><p>' + (yo.admin ? 'Primero agrega razones sociales e instalaciones en <b>Configuración</b>.' : esExperto() ? 'Aún no hay razones sociales configuradas.' : 'Aún no tienes una razón social asignada. Pídeselo al administrador.') + '</p></div>';
     return;
   }
-  var opts = function (e) { return e.instalaciones.map(function (i) { return '<option value="' + esc(i.id) + '">' + esc(i.nombre) + '</option>'; }).join(''); };
+  var opts = function (e) { return e.instalaciones.length ? e.instalaciones.map(function (i) { return '<option value="' + esc(i.id) + '">' + esc(i.nombre) + '</option>'; }).join('') : '<option value="">Sin instalaciones' + (yo.admin ? ' (agrégalas en Configuración)' : '') + '</option>'; };
+  var inicio = Math.max(0, emps.findIndex(function (e) { return e.instalaciones.length; }));
   app.innerHTML = '<div class="card"><h2>Enviar inducción</h2><p class="sub">La persona trabajadora recibe un link para ver los videos y rendir la prueba desde su celular.</p>' +
-    '<div class="grid"><div><label for="sE">Razón social</label><select id="sE">' + emps.map(function (e, k) { return '<option value="' + k + '">' + esc(e.nombre) + '</option>'; }).join('') + '</select></div>' +
-    '<div><label for="sI">Instalación</label><select id="sI">' + opts(emps[0]) + '</select></div>' +
+    '<div class="grid"><div><label for="sE">Razón social</label><select id="sE">' + emps.map(function (e, k) { return '<option value="' + k + '"' + (k === inicio ? ' selected' : '') + '>' + esc(e.nombre) + '</option>'; }).join('') + '</select></div>' +
+    '<div><label for="sI">Instalación</label><select id="sI">' + opts(emps[inicio]) + '</select></div>' +
     '<div><label for="sN">Nombre de la persona trabajadora</label><input id="sN" autocomplete="off"></div>' +
+    '<div><label for="sR">RUT de la persona trabajadora</label><input id="sR" autocomplete="off" maxlength="12" placeholder="12.345.678-9"></div>' +
     '<div><label for="sC">Correo</label><input id="sC" type="email" placeholder="Recibe el link automáticamente"></div>' +
-    '<div><label for="sT">Teléfono (WhatsApp)</label><input id="sT" type="tel" placeholder="+56 9 1234 5678"></div></div>' +
-    '<p class="hint" style="margin-top:10px">Ingresa al menos el correo o el teléfono.</p>' +
+    '<div><label for="sT">Teléfono (WhatsApp)</label>' + fonoHtml('sT') + '</div></div>' +
+    '<p class="hint" style="margin-top:10px">Ingresa al menos el correo o el teléfono. El link solo funciona con el RUT indicado y vence en ' + (vigenciaLink || 30) + ' días si no se usa.</p>' +
     '<div class="err" id="sErr"></div><div class="row"><button class="btn pri full" id="sB">Generar y enviar</button></div><div id="sOut"></div></div>' + prueba;
   if ($('#mP')) $('#mP').onclick = function () { iniciarTrabajador($('#mE').value || true); };
-  $('#sE').onchange = function (e) { $('#sI').innerHTML = opts(emps[+e.target.value]); };
+  var sinInst = function () { var e = emps[+$('#sE').value]; $('#sI').disabled = !e.instalaciones.length; $('#sB').disabled = !e.instalaciones.length; };
+  $('#sE').onchange = function (e) { $('#sI').innerHTML = opts(emps[+e.target.value]); sinInst(); };
+  fonoActivar($('#sT')); rutActivar($('#sR'), $('#sErr')); sinInst();
   $('#sB').onclick = function () {
-    var b = this, correo = $('#sC').value.trim().toLowerCase(), tel = $('#sT').value.trim();
+    var b = this, correo = $('#sC').value.trim().toLowerCase(), tel = fonoVal($('#sT'));
     $('#sErr').textContent = ''; $('#sOut').innerHTML = '';
     if (correo && !/^\S+@\S+\.\S+$/.test(correo)) { $('#sErr').textContent = 'El correo no es válido.'; return; }
-    if (!correo && !telWa(tel)) { $('#sErr').textContent = 'Ingresa el correo o un teléfono válido.'; return; }
+    if (!rutOK($('#sR').value)) { $('#sErr').textContent = 'Ingresa el RUT de la persona trabajadora: solo ella podrá rendir la inducción con este link.'; return; }
+    if ($('#sT').value.trim() && !tel) { $('#sErr').textContent = 'El teléfono debe tener 8 dígitos después del +56 9.'; return; }
+    if (!correo && !tel) { $('#sErr').textContent = 'Ingresa el correo o el teléfono.'; return; }
     busy(b, true, correo ? 'Enviando…' : 'Generando…');
-    api('crearLink', { appUrl: appUrl(), datos: { instalacionId: $('#sI').value, trabajador: $('#sN').value, correo: correo, telefono: tel } })
+    api('crearLink', { appUrl: appUrl(), datos: { instalacionId: $('#sI').value, trabajador: $('#sN').value, rut: $('#sR').value, correo: correo, telefono: tel } })
       .then(function (r) {
         var w = telWa(tel);
         $('#sOut').innerHTML = '<h3>Link generado</h3>' +
@@ -609,7 +642,7 @@ function vCumplimiento() {
   cargando('Cargando inducciones…');
   api('datos').then(function (d) {
     if (tab !== 'cumplimiento') return;
-    D = d;
+    D = d; if (d.vigencia) vigenciaLink = d.vigencia;
     // Lugares: razón social y sus instalaciones en un solo selector
     var mapa = {};
     d.links.forEach(function (l) { if (!l.empresa) return; (mapa[l.empresa] = mapa[l.empresa] || {})[l.instalacion] = 1; });
@@ -685,8 +718,8 @@ function vCumplimiento() {
         ? (c.porEmpresa.length > 1 ? grupo('Por razón social', c.porEmpresa, false) + '<div style="height:14px"></div>' : '') + grupo('Por instalación', c.porInstalacion, true)
         : '<p class="hint" style="margin:0">No hay inducciones con estos filtros.</p>';
       $('#tPer').innerHTML = c.personas.length ? c.personas.slice(0, 300).map(function (p, k) {
-        return '<div class="it"><div class="top"><b>' + esc(p.nombre) + '</b><span class="tag ' + p.estado + '">' + p.estado + (p.pct != null ? ' ' + p.pct + '%' : '') + '</span></div>' +
-          '<div class="meta">' + (p.rut ? 'RUT ' + esc(p.rut) + ' · ' : '') + (p.cargo ? esc(p.cargo) + ' · ' : '') + esc(p.empresa) + ' · ' + esc(p.instalacion) + '</div>' +
+        return '<div class="it"><div class="top"><b>' + esc(p.nombre) + '</b><span>' + (p.estado !== 'Aprobado' && linkDe(p).vence && linkDe(p).vence < Date.now() ? '<span class="tag Reprobado" style="margin-right:6px">Link vencido</span>' : '') + '<span class="tag ' + p.estado + '">' + p.estado + (p.pct != null ? ' ' + p.pct + '%' : '') + '</span></span></div>' +
+          '<div class="meta">' + (p.rut || linkDe(p).rut ? 'RUT ' + esc(p.rut || linkDe(p).rut) + ' · ' : '') + (p.cargo ? esc(p.cargo) + ' · ' : '') + esc(p.empresa) + ' · ' + esc(p.instalacion) + '</div>' +
           '<div class="meta">' + (p.fecha ? 'Inducción ' + esc(fmtFecha(p.fecha, true)) + (fmtDuracion(p.duracion, d.tiempo) ? ' · ' + esc(fmtDuracion(p.duracion, d.tiempo)) : '') : 'Enviada ' + esc(fmtFecha(p.enviado)) + ' · sin rendir') + ' · Supervisor: ' + esc(p.supervisor) + (p.apr ? ' · APR: ' + esc(p.apr) : '') + (p.intentos > 1 ? ' · ' + p.intentos + ' intentos' : '') + '</div>' +
           '<div class="row" style="margin-top:8px">' + (p.resultado ? '<button class="btn sm" data-cert="' + k + '">Certificado PDF</button>' : '') +
           (p.estado !== 'Aprobado' ? '<button class="btn sm" data-re="' + k + '">Reenviar link</button>' : '') +
@@ -745,6 +778,7 @@ function vCumplimiento() {
     }
   }).catch(fallo);
 }
+function linkDe(p) { return (D && D.links.filter(function (x) { return x.id === p.linkId; })[0]) || {}; }
 function certificado(r, b) {
   busy(b, true, 'Generando…');
   Promise.all([libsInformes(), cargarLogo(r.marca)]).then(function (x) {
@@ -752,16 +786,24 @@ function certificado(r, b) {
     descargar('Certificado ' + (r.aprobado ? 'aprobación' : 'reprobación') + ' DS44 - ' + r.nombre + ' - ' + r.rut + '.pdf', doc.output('blob')); busy(b, false);
   }).catch(function (e) { toast(errMsg(e)); busy(b, false); });
 }
-var tiempoCfg = { modo: 'fijo', fijo: 60 };
+var tiempoCfg = { modo: 'fijo', fijo: 60 }, vigenciaLink = 30;
 function reenviar(p, b) {
   var l = D.links.filter(function (x) { return x.id === p.linkId; })[0]; if (!l) return;
   var url = appUrl() + '?i=' + l.codigo;
   var msg = 'Hola' + (l.trabajador ? ' ' + l.trabajador : '') + ', recuerda realizar tu inducción de seguridad (D.S. N°44) de ' + l.empresa + ' (' + l.instalacion + '): ' + url;
   var w = telWa(l.telefono);
-  var box = document.createElement('div'); box.className = 'row';
+ var box = document.createElement('div'); box.className = 'row';
+  busy(b, true, 'Renovando…');
+  api('renovarLink', { linkId: l.id }).then(function (r) { l.vence = r.vence; toast('Link renovado por ' + vigenciaLink + ' días'); mostrar(); }).catch(function (e) { toast(errMsg(e)); busy(b, false); });
+  function mostrar() {
   box.innerHTML = (w ? '<a class="btn sm wa" target="_blank" rel="noopener" href="https://wa.me/' + w + '?text=' + encodeURIComponent(msg) + '">WhatsApp</a>' : '') +
-    (l.correo ? '<button class="btn sm" data-m>Reenviar correo</button>' : '') + '<button class="btn sm" data-c>Copiar mensaje</button>';
+    (l.correo ? '<button class="btn sm" data-m>Reenviar correo</button>' : '') + '<button class="btn sm" data-c>Copiar mensaje</button><button class="btn sm" data-rut>Corregir RUT</button>';
   b.parentNode.replaceWith(box);
+  box.querySelector('[data-rut]').onclick = function () {
+    var nuevo = prompt('RUT correcto de ' + (l.trabajador || 'la persona trabajadora') + ':', l.rut || '');
+    if (!nuevo) return;
+    api('renovarLink', { linkId: l.id, rut: nuevo }).then(function (r) { l.rut = r.rut; toast('RUT corregido: ' + r.rut); }).catch(function (e) { toast(errMsg(e)); });
+  };
   box.querySelector('[data-c]').onclick = function () { copiar(msg); };
   var bm = box.querySelector('[data-m]');
   if (bm) bm.onclick = function () {
@@ -769,6 +811,7 @@ function reenviar(p, b) {
     api('reenviarCorreo', { linkId: l.id, appUrl: appUrl() }).then(function () { toast('Correo reenviado'); busy(bm, false); })
       .catch(function (e) { toast(errMsg(e)); busy(bm, false); });
   };
+  }
 }
 
 /* ---- Equipo (experto) ---- */
@@ -779,16 +822,26 @@ function vEquipo() {
     var us = x.usuarios, emps = x.empresas;
     var invit = 'Hola, crea tu cuenta de supervisor para enviar inducciones de seguridad en ' + appUrl() + ' (elige "Supervisor/a" y tu razón social). Te aprobaré apenas te registres.';
     var empOpts = function (sel) { return '<option value="">— Sin asignar —</option>' + emps.map(function (e) { return '<option value="' + esc(e.id) + '"' + (e.id === sel ? ' selected' : '') + '>' + esc(e.nombre) + '</option>'; }).join(''); };
+    var instHtml = function (u) {
+      var e = emps.filter(function (z) { return z.id === u.empresaId; })[0];
+      if (!e || !e.instalaciones.length) return '';
+      var asig = u.instalaciones || [];
+      return '<details style="margin-top:8px"><summary>Instalaciones a cargo: ' + (asig.length ? asig.length + ' de ' + e.instalaciones.length : 'todas') + '</summary>' +
+        '<p class="hint" style="margin:4px 0">Sin ninguna marcada, ve todas las de su razón social. Recibe el certificado de las personas de sus instalaciones.</p><div class="instchk">' +
+        e.instalaciones.map(function (i) { return '<label class="chk"><input type="checkbox" data-ins value="' + esc(i.id) + '"' + (asig.indexOf(i.id) >= 0 ? ' checked' : '') + '> ' + esc(i.nombre) + '</label>'; }).join('') +
+        '</div><div class="row" style="margin-top:6px"><button class="btn sm" data-gi>Guardar instalaciones</button></div></details>';
+    };
     var tarjeta = function (u) {
       return '<div class="it" data-id="' + esc(u.id) + '"><div class="top"><b>' + esc(u.nombre) + '</b><span class="tag ' + esc(u.estado) + '">' + esc(u.estado) + '</span></div>' +
         '<div class="meta">' + esc(u.correo) + (u.telefono ? ' · ' + esc(u.telefono) : '') + (u.registro ? ' · Reg. ' + esc(u.registro) : '') + '</div>' +
         '<div class="grid g2" style="margin-top:2px"><div><label>Perfil</label><select data-rol><option value="supervisor"' + (u.rol === 'supervisor' ? ' selected' : '') + '>Supervisor</option><option value="experto"' + (u.rol === 'experto' ? ' selected' : '') + '>Experto en prevención</option></select></div>' +
         (u.rol === 'supervisor' ? '<div><label>Razón social</label><select data-emp>' + empOpts(u.empresaId) + '</select></div>' : '') + '</div>' +
+        (u.rol === 'supervisor' && u.empresaId ? instHtml(u) : '') +
         '<div class="row" style="margin-top:10px">' + (u.estado === 'activo' ? '<button class="btn sm" data-e="suspendido">Suspender</button>' : '<button class="btn sm pri" data-e="activo">' + (u.estado === 'pendiente' ? 'Aprobar' : 'Reactivar') + '</button>') +
         '<button class="btn sm peligro" data-del>Eliminar</button></div></div>';
     };
     var sup = us.filter(function (u) { return u.rol === 'supervisor'; }), exp = us.filter(function (u) { return u.rol === 'experto'; });
-    app.innerHTML = '<div class="card"><h2>Equipo</h2><p class="sub">Como administrador, apruebas, suspendes o eliminas las cuentas. Cada supervisor queda asociado a su razón social: solo ve y envía inducciones de ella.</p>' +
+    app.innerHTML = '<div class="card"><h2>Equipo</h2><p class="sub">Como administrador, apruebas, suspendes o eliminas las cuentas. Cada supervisor queda asociado a su razón social (y, si quieres, a algunas de sus instalaciones): solo ve y envía inducciones de ellas, y recibe el certificado de esas personas. Los expertos ven todas las razones sociales.</p>' +
       '<div class="row" style="margin-top:0"><a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(invit) + '">Invitar supervisores por WhatsApp</a><button class="btn sm" id="cpInv">Copiar invitación</button></div></div>' +
       '<div class="card"><h3 style="margin-top:0">Supervisores (' + sup.length + ')</h3>' + (sup.length ? '<div class="list">' + sup.map(tarjeta).join('') + '</div>' : '<p class="hint">Aún no hay supervisores registrados.</p>') + '</div>' +
       '<div class="card"><h3 style="margin-top:0">Expertos en prevención (' + exp.length + ')</h3>' + (exp.length ? '<div class="list">' + exp.map(tarjeta).join('') + '</div>' : '<p class="hint">No hay otros expertos.</p>') + '</div>';
@@ -802,6 +855,8 @@ function vEquipo() {
       };
       var be = it.querySelector('[data-e]'); be.onclick = function () { guardar({ estado: be.dataset.e }, be); };
       var sr = it.querySelector('[data-rol]'); sr.onchange = function () { guardar({ rol: sr.value }, null); };
+      var gi = it.querySelector('[data-gi]');
+      if (gi) gi.onclick = function () { guardar({ instalaciones: [].map.call(it.querySelectorAll('[data-ins]:checked'), function (c) { return c.value; }) }, gi); };
       var se = it.querySelector('[data-emp]'); if (se) se.onchange = function () { guardar({ empresaId: se.value }, null); };
       var bd = it.querySelector('[data-del]');
       bd.onclick = function () {
@@ -820,9 +875,11 @@ function vConfig() {
   api('config').then(function (x) {
     if (tab !== 'config') return;
     var aj = x.ajustes || {};
-    tiempoCfg = { modo: aj.tiempo_modo || 'fijo', fijo: aj.tiempo_fijo || 60 };
-    var emps = x.empresas.map(function (e) { return { id: e.id, nombre: e.nombre, marca: e.marca, aprId: e.aprId, inst: e.instalaciones.map(function (i) { return i.nombre; }).join('\n'), cargos: (e.cargos || []).join('\n') }; });
+    tiempoCfg = { modo: aj.tiempo_modo || 'fijo', fijo: aj.tiempo_fijo || 60 }; vigenciaLink = aj.vigencia_link || 30;
+    var faltas = x.empresas.map(function (e) { var f = []; if (!e.aprId) f.push('APR a cargo'); if (!e.instalaciones.length) f.push('instalaciones'); if (!(e.cargos || []).length) f.push('cargos'); return f.length ? '<li><b>' + esc(e.nombre) + ':</b> falta ' + f.join(', ') + '</li>' : ''; }).join('');
+    var emps = x.empresas.map(function (e) { return { id: e.id, nombre: e.nombre, marca: e.marca, aprId: e.aprId, inst: e.instalaciones.map(function (i) { return i.nombre; }).join('\n'), cargos: (e.cargos || []).join('\n'), temario: (e.temario || []).join('\n') }; });
     app.innerHTML = '<div class="card"><h2>Configuración</h2><p class="sub">Los cambios se aplican a las inducciones que se envíen desde ahora.</p>' +
+      (faltas ? '<div class="banner" style="display:block"><b>Configuración pendiente</b><ul style="margin:6px 0 0;padding-left:18px">' + faltas + '</ul><span style="font-size:12.5px">Mientras una razón social no tenga APR asignado, el certificado y los correos quedan a nombre del administrador.</span></div>' : '') +
       '<h3>Razones sociales</h3><p class="hint">Cada razón social tiene su logo (colores de la app, correos y certificados), su APR a cargo, sus instalaciones y los cargos de sus personas trabajadoras. Una razón social sin instalaciones no aparece para enviar inducciones.</p>' +
       '<div id="eLista"></div><div class="row"><button class="btn" id="eAdd">+ Agregar razón social</button></div>' +
       '<h3>Videos de la inducción</h3><p class="hint">En YouTube, abre el video → <b>Compartir</b> → <b>Copiar</b>. Pega el link aquí y presiona <b>Agregar</b>: el título y la imagen se completan solos.</p>' +
@@ -836,10 +893,12 @@ function vConfig() {
       '<div><label for="cMin">Porcentaje mínimo de aprobación</label><input id="cMin" type="number" min="1" max="100" value="' + esc(aj.minimo || 78) + '"></div>' +
       '<div><label for="cTm">Tiempo de inducción que se informa</label><select id="cTm"><option value="fijo"' + (aj.tiempo_modo !== 'real' ? ' selected' : '') + '>Duración fija del programa</option><option value="real"' + (aj.tiempo_modo === 'real' ? ' selected' : '') + '>Tiempo real registrado (redondeado a 5 min)</option></select></div>' +
       '<div id="cTfBox"' + (aj.tiempo_modo === 'real' ? ' hidden' : '') + '><label for="cTf">Duración del programa (minutos)</label><input id="cTf" type="number" min="5" max="480" value="' + esc(aj.tiempo_fijo || 60) + '"></div></div>' +
+      '<div class="grid"><div><label for="cVg">Vigencia del link si no se usa (días)</label><input id="cVg" type="number" min="1" max="365" value="' + esc(aj.vigencia_link || 30) + '"></div></div>' +
       '<p class="hint">El tiempo real se mide desde que la persona abre la inducción hasta que envía la prueba.</p>' +
       '<label for="cRes">Otros correos que reciben el resumen semanal (separados por coma)</label><input id="cRes" value="' + esc(aj.correos_resumen || '') + '" placeholder="gerencia@empresa.cl, rrhh@empresa.cl">' +
-      '<p class="hint">Los expertos activos siempre reciben el resumen semanal (lunes 8:00) y el certificado de cada persona que rinde la prueba.</p>' +
-      '<label class="chk"><input type="checkbox" id="cCt"' + (aj.cert_trabajador !== false ? ' checked' : '') + '> Enviar copia del certificado a la persona trabajadora (si dejó su correo)</label>' +
+      '<div class="grid g2"><div><label for="cRd">Día del resumen semanal</label><select id="cRd">' + ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'].map(function (n, i) { return '<option value="' + i + '"' + (i === (aj.resumen_dia == null ? 1 : +aj.resumen_dia) ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></div>' +
+      '<div><label for="cRh">Hora del resumen semanal</label><select id="cRh">' + Array.apply(null, Array(24)).map(function (_, h) { return '<option value="' + h + '"' + (h === (aj.resumen_hora == null ? 8 : +aj.resumen_hora) ? ' selected' : '') + '>' + (h < 10 ? '0' : '') + h + ':00</option>'; }).join('') + '</select></div></div>' +
+      '<p class="hint">Los expertos activos y los correos de arriba reciben <b>solo el resumen semanal</b> (llega entre la hora elegida y la siguiente). El certificado de cada persona llega únicamente al <b>APR a cargo</b> de su razón social y a los <b>supervisores</b> de su instalación. La persona trabajadora no recibe copia.</p>' +
       '<div class="err" id="cE"></div><div class="row"><button class="btn pri full" id="cB">Guardar configuración</button></div></div>' +
       '<div class="card peligro-zona"><h3 style="margin-top:0">Dejar la app en blanco</h3><p class="hint">Borra <b>todas</b> las inducciones enviadas y sus resultados (por ejemplo, las de prueba antes de presentar la app). No borra las cuentas ni la configuración. No se puede deshacer.</p>' +
       '<label for="bTxt">Escribe BORRAR para confirmar</label><input id="bTxt" autocomplete="off"><div class="row"><button class="btn peligro" id="bBtn">Borrar todas las inducciones</button></div></div>';
@@ -860,7 +919,8 @@ function vConfig() {
           '<div><label>Logo y colores</label><select data-f="marca">' + opcMarcas(e.marca) + '</select></div>' +
           '<div><label>APR a cargo (experto en prevención)</label><select data-f="aprId">' + opcApr(e.aprId) + '</select></div></div>' +
           '<div class="grid"><div><label>Instalaciones (una por línea)</label><textarea data-f="inst" style="min-height:140px">' + esc(e.inst) + '</textarea></div>' +
-          '<div><label>Cargos (uno por línea)</label><textarea data-f="cargos" style="min-height:140px">' + esc(e.cargos) + '</textarea></div></div></div>';
+          '<div><label>Cargos (uno por línea)</label><textarea data-f="cargos" style="min-height:140px">' + esc(e.cargos) + '</textarea></div></div>' +
+          '<label>Temas tratados en la inducción (uno por línea; aparecen en el certificado)</label><textarea data-f="temario" style="min-height:120px" placeholder="Si lo dejas vacío, el certificado muestra los títulos de los videos">' + esc(e.temario) + '</textarea></div>';
       }).join('') || '<p class="hint">No hay razones sociales.</p>';
       $('#eLista').querySelectorAll('.emp').forEach(function (el) {
         var k = +el.dataset.k;
@@ -871,7 +931,7 @@ function vConfig() {
         };
       });
     };
-    $('#eAdd').onclick = function () { emps.push({ id: '', nombre: '', marca: MARCA_GRUPO, aprId: '', inst: '', cargos: '' }); pintaEmps(); var l = $('#eLista').lastElementChild; if (l) l.scrollIntoView({ block: 'center' }); };
+    $('#eAdd').onclick = function () { emps.push({ id: '', nombre: '', marca: MARCA_GRUPO, aprId: '', inst: '', cargos: '', temario: '' }); pintaEmps(); var l = $('#eLista').lastElementChild; if (l) l.scrollIntoView({ block: 'center' }); };
     pintaEmps();
     /* ---- editor de videos ---- */
     var vids = x.videos.map(function (v) { return { t: v.t, u: v.u, estado: '' }; });
@@ -925,7 +985,7 @@ function vConfig() {
     $('#cB').onclick = function () {
       var err = '';
       var lineas = function (t) { return String(t || '').split('\n').map(function (z) { return z.trim(); }).filter(Boolean); };
-      var empresasG = emps.map(function (e) { return { id: e.id, nombre: e.nombre.trim(), marca: e.marca, aprId: e.aprId, instalaciones: lineas(e.inst), cargos: lineas(e.cargos) }; });
+      var empresasG = emps.map(function (e) { return { id: e.id, nombre: e.nombre.trim(), marca: e.marca, aprId: e.aprId, instalaciones: lineas(e.inst), cargos: lineas(e.cargos), temario: lineas(e.temario) }; });
       if (empresasG.some(function (e) { return !e.nombre; })) err = 'Hay una razón social sin nombre.';
       var videos = vids.filter(function (v) { return v.t.trim(); }).map(function (v) { return { t: v.t.trim(), u: (v.u || '').trim() }; });
       if (!err && vids.some(function (v) { return !v.t.trim() && v.u; })) err = 'Hay un video sin título: escríbele uno o quítalo (revisa los marcados en rojo).';
@@ -939,8 +999,8 @@ function vConfig() {
       if (err) { $('#cE').textContent = err; return; }
       $('#cE').textContent = '';
       var b = this; busy(b, true, 'Guardando…');
-      api('guardarConfig', { config: { empresas: empresasG, videos: videos, preguntas: preguntas, minimo: +$('#cMin').value || 78, tiempo_modo: $('#cTm').value, tiempo_fijo: +$('#cTf').value || 60,
-        correos_resumen: $('#cRes').value.trim(), cert_trabajador: $('#cCt').checked } })
+      api('guardarConfig', { config: { empresas: empresasG, videos: videos, preguntas: preguntas, minimo: +$('#cMin').value || 78, tiempo_modo: $('#cTm').value, tiempo_fijo: +$('#cTf').value || 60, vigencia_link: +$('#cVg').value || 30,
+        correos_resumen: $('#cRes').value.trim(), resumen_dia: +$('#cRd').value, resumen_hora: +$('#cRh').value } })
         .then(function () { return api('yo'); })
         .then(function (r) { empresas = r.empresas; toast('Configuración guardada'); busy(b, false); vConfig(); })
         .catch(function (e) { $('#cE').textContent = errMsg(e); busy(b, false); });
@@ -972,9 +1032,11 @@ function iniciarTrabajador(prueba) {
   (prueba ? api('induccionPrueba', { empresaId: typeof prueba === 'string' ? prueba : '' }) : api('induccion', { codigo: CODIGO })).then(function (r) {
     ind = r;
     if (!ind) { app.innerHTML = '<div class="card narrow"><h2>Link no válido</h2><p>Este link no existe o ya no está activo. Pide uno nuevo a tu supervisor.</p></div>'; return; }
+    if (ind.vencido) { aplicarMarca(ind.marca); app.innerHTML = '<div class="card narrow"><div class="cabtrab">' + imgMarca(ind.marca) + '</div><h2>Link vencido</h2><p>Este link de inducción de ' + esc(ind.empresa) + ' ya venció porque no se usó a tiempo.</p><p class="hint">Pide a tu supervisor que te lo renueve; puedes seguir usando este mismo link una vez renovado.</p></div>'; return; }
+    if (ind.caducado) { aplicarMarca(ind.marca); app.innerHTML = '<div class="card narrow"><div class="cabtrab">' + imgMarca(ind.marca) + '</div><h2>Inducción ya aprobada</h2><p>Esta inducción de ' + esc(ind.empresa) + ' ya fue aprobada, por lo que el link está caducado y no se puede volver a usar.</p><p class="hint">Si necesitas realizarla de nuevo, pide un link nuevo a tu supervisor.</p></div>'; return; }
     aplicarMarca(ind.marca); tw.inicio = Date.now();
     tw.d = prueba ? { nombre: 'Persona de prueba', rut: '11.111.111-1', cargo: (ind.cargos || [])[0] || 'Cargo de prueba', correo: '', telefono: '' }
-                  : { nombre: ind.trabajador || '', correo: ind.correo || '', telefono: ind.telefono || '' };
+                  : { nombre: ind.trabajador || '', rut: ind.rut || '', correo: ind.correo || '', telefono: ind.telefono || '' };
     tw.prog = ind.videos.map(function () { return { seg: 0, pct: 0, visto: false }; });
     tw.resp = ind.preguntas.map(function () { return null; });
     pasoT();
@@ -994,18 +1056,26 @@ function tDatos() {
   $('#tb').innerHTML = '<div class="cabtrab">' + imgMarca(ind.marca) + '</div><h2>Inducción de seguridad</h2><p class="sub">Razón social: <b id="xE"></b><br>Instalación: <b id="xI"></b></p>' +
     '<p>Verás ' + ind.videos.length + ' videos y luego responderás una prueba de ' + ind.total + ' preguntas. Para aprobar necesitas ' + esc(criterioTxt(ind)) + '.</p>' +
     '<div class="grid"><div><label for="tN">Nombre completo</label><input id="tN" autocomplete="name"></div>' +
-    '<div><label for="tR">RUT</label><input id="tR" placeholder="12.345.678-9"></div>' +
+    '<div><label for="tR">RUT</label><input id="tR" inputmode="text" autocapitalize="characters" maxlength="12" placeholder="12.345.678-9"><p class="hint" style="margin:4px 0 0">Escribe solo números y dígito verificador; los puntos y el guion se ponen solos.</p></div>' +
     (ind.cargos && ind.cargos.length
       ? '<div><label for="tC">Cargo</label><select id="tC"><option value="">Elige tu cargo</option>' + ind.cargos.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select><p class="hint" style="margin:4px 0 0">Según lo indicado en tu contrato de trabajo.</p></div>'
       : '<div><label for="tC">Cargo</label><input id="tC"></div>') +
-    '<div><label for="tM">Correo (para recibir tu certificado)</label><input id="tM" type="email" autocomplete="email"></div>' +
-    '<div><label for="tF">Teléfono</label><input id="tF" type="tel" autocomplete="tel"></div></div>' +
+    '<div><label for="tM">Correo (opcional)</label><input id="tM" type="email" autocomplete="email"></div>' +
+    '<div><label for="tF">Teléfono</label>' + fonoHtml('tF') + '</div></div>' +
+    '<p class="hint" style="margin-top:14px">Tus datos (nombre, RUT, cargo y contacto) y tu resultado se usan solo para registrar el cumplimiento de la información de riesgos laborales (D.S. N°44) de ' + esc(ind.empresa) + '. Los ven tu supervisor y el experto en prevención de riesgos a cargo.</p>' +
+    '<label class="chk"><input type="checkbox" id="tPriv"' + (tw.d.priv ? ' checked' : '') + '> Entiendo el uso de mis datos</label>' +
     '<div class="err" id="tE"></div><div class="row"><button class="btn pri full" id="tB">Continuar</button></div>';
   $('#xE').textContent = ind.empresa; $('#xI').textContent = ind.instalacion;
-  var f = { tN: 'nombre', tR: 'rut', tC: 'cargo', tM: 'correo', tF: 'telefono' };
+  var f = { tN: 'nombre', tR: 'rut', tC: 'cargo', tM: 'correo' };
   Object.keys(f).forEach(function (k) { $('#' + k).value = tw.d[f[k]] || ''; });
+  $('#tF').value = fono8(tw.d.telefono); fonoActivar($('#tF')); rutActivar($('#tR'), $('#tE'));
+  if (ind.rut && !tw.prueba) { $('#tR').value = ind.rut; $('#tR').readOnly = true; $('#tR').nextElementSibling.textContent = 'Este link es personal y está asociado a tu RUT. Si no es tu RUT, avisa a tu supervisor.'; }
   $('#tB').onclick = function () {
     Object.keys(f).forEach(function (k) { tw.d[f[k]] = $('#' + k).value.trim(); });
+    tw.d.rut = rutFmt(tw.d.rut); tw.d.telefono = fonoVal($('#tF'));
+    tw.d.priv = $('#tPriv').checked;
+    if (!tw.d.priv) { $('#tE').textContent = 'Marca "Entiendo el uso de mis datos" para continuar.'; return; }
+    if ($('#tF').value.trim() && !tw.d.telefono) { $('#tE').textContent = 'El teléfono debe tener 8 dígitos después del +56 9.'; return; }
     var d = tw.d, e = !d.nombre ? 'Escribe tu nombre completo.' : !rutOK(d.rut) ? 'El RUT no es válido.' : !d.cargo ? 'Elige tu cargo.' : (d.correo && !/^\S+@\S+\.\S+$/.test(d.correo)) ? 'Revisa tu correo.' : '';
     if (e) { $('#tE').textContent = e; return; }
     tw.step = ind.videos.length ? 1 : 2; pasoT();
@@ -1040,7 +1110,10 @@ function respaldo(i, motivo) {
 function verVideo(i) {
   pararPlayer(); actual = i; tVideos();
   var id = ytId(ind.videos[i].u);
-  if (!id) { respaldo(i, 'Este video aún no tiene link. Avísale a tu supervisor.'); return; }
+  if (!id) {
+    if (tw.prueba) { respaldo(i, 'Este video aún no tiene link (modo prueba).'); return; }
+    pararPlayer(); $('#pl' + i).innerHTML = '<p class="err" style="margin-top:10px">Este video aún no está disponible, por lo que no puedes continuar. Avísale a tu supervisor.</p>'; return;
+  }
   var intentos = 0;
   (function esperar() {
     if (window.YT && YT.Player) return crear();
@@ -1085,7 +1158,7 @@ function tRes() {
     '<h2 style="margin-top:10px">' + (r.aprobado ? '¡Aprobaste la inducción!' : 'No alcanzaste el mínimo') + '</h2>' +
     '<p>' + esc(r.buenas) + ' de ' + esc(r.total) + ' respuestas correctas. Se exige ' + esc(criterioTxt({ minimo: r.minimo, total: r.total, puntos: ind.puntos })) + '.</p>' +
     (tw.prueba ? '<p><b>Modo prueba:</b> este resultado no se guardó ni se enviaron correos.</p><div class="row"><button class="btn" id="tCert">Ver certificado de ejemplo</button><button class="btn pri" id="tSalir">Volver al panel</button></div>'
-               : '<p>' + (r.aprobado ? 'El experto en prevención de riesgos recibió tu resultado y tu certificado.' + (tw.d.correo ? ' También te llegó una copia a tu correo.' : '') : 'Vuelve a ver los videos y rinde la prueba otra vez.') + '</p>') +
+               : '<p>' + (r.aprobado ? 'Tu resultado y tu certificado quedaron registrados y fueron enviados a tu supervisor y al experto en prevención de riesgos. Este link ya no se puede volver a usar.' : 'Vuelve a ver los videos y rinde la prueba otra vez.') + '</p>') +
     (r.aprobado ? '' : '<div class="row"><button class="btn pri full" id="tR">Volver a intentarlo</button></div>') +
     (r.detalle && r.detalle.length ? '<h3 style="margin-top:26px">Revisa tus respuestas</h3><div class="list">' + r.detalle.map(function (d, i) {
       return '<div class="it fb ' + (d.ok ? 'bien' : 'mal') + '"><p style="font-weight:600;margin-bottom:6px">' + (d.ok ? '✓ ' : '✗ ') + (i + 1) + '. ' + esc(d.p) + '</p>' +
