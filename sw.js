@@ -1,6 +1,6 @@
 /* Service worker de Inducción DS 44: guarda la app para abrirla rápido.
    Las llamadas al servidor nunca se guardan en caché. */
-var CACHE = 'induccion-ds44-v4';
+var CACHE = 'induccion-ds44-v5';
 var ARCHIVOS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -14,6 +14,7 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return; // servidor y externos: directo a la red
+  if (req.headers.get('range') || /\.(mp4|pdf)$/i.test(new URL(req.url).pathname)) return; // video y guías: directo a la red
   // Red primero (para recibir actualizaciones); sin conexión, usa la copia guardada
   e.respondWith(fetch(req).then(function (res) {
     if (res.ok) { var copia = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copia); }); }

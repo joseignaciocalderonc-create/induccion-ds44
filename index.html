@@ -115,6 +115,14 @@ details summary{cursor:pointer;color:var(--acc);font-weight:600;padding:6px 0}
 .fono input{border-radius:0 10px 10px 0}
 input.mal{border-color:var(--bad);box-shadow:0 0 0 3px rgba(179,38,30,.12)}
 .instchk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:0 12px}
+.final{margin-top:24px;padding:clamp(16px,4vw,24px);border:1.5px solid var(--acc);border-radius:var(--r);background:#fff;box-shadow:0 0 0 4px var(--acc-soft)}
+.final-cab{display:flex;align-items:center;gap:12px;margin-bottom:10px}.final-cab h3{margin:0;font-size:17px}
+.final-ico{flex:none;width:42px;height:42px;border-radius:50%;background:var(--acc-soft);display:flex;align-items:center;justify-content:center;font-size:20px}
+.final h4{font:700 14.5px/1.3 var(--f-tit);color:var(--acc);margin:18px 0 8px}
+.vvert{display:flex;justify-content:center;margin:14px 0 4px}.vvert video{width:100%;max-width:340px;max-height:72vh;border-radius:14px;background:#000}
+ol.pasos{list-style:none;counter-reset:p;margin:0;padding:0}
+ol.pasos li{counter-increment:p;position:relative;padding:8px 0 8px 42px;border-bottom:1px solid var(--line)}ol.pasos li:last-child{border-bottom:0}
+ol.pasos li::before{content:counter(p);position:absolute;left:0;top:7px;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font:700 13.5px/28px var(--f-tit);text-align:center}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .chip{font:600 13px var(--f-txt);min-height:36px;padding:6px 14px;border-radius:99px;border:1px solid var(--line2);background:#fff;color:#384152;cursor:pointer}
 .chip.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
@@ -887,6 +895,14 @@ function vConfig() {
       '<div class="err" id="vErr"></div>' +
       '<details><summary>Agregar varios links a la vez</summary><textarea id="vVarios" style="min-height:110px" placeholder="Un link por línea"></textarea><div class="row" style="margin-top:8px"><button class="btn sm" id="vAddV">Agregar todos</button></div></details>' +
       '<div class="list" id="vLista"></div>' +
+      '<h3>Paso final después de aprobar</h3><p class="hint">Se muestra a la persona trabajadora <b>solo cuando aprueba</b> (por ejemplo, cómo firmar electrónicamente en BUK).</p>' +
+      '<label class="chk"><input type="checkbox" id="fAct"' + (x.final.activo !== false ? ' checked' : '') + '> Mostrar el paso final</label>' +
+      '<label for="fTit">Título</label><input id="fTit" value="' + esc(x.final.titulo) + '">' +
+      '<label for="fTxt">Texto</label><textarea id="fTxt" style="min-height:90px">' + esc(x.final.texto) + '</textarea>' +
+      '<label for="fVid">Video (link de YouTube o nombre del archivo .mp4 subido a GitHub)</label><input id="fVid" value="' + esc(x.final.video) + '" placeholder="video-firma-buk.mp4 o https://youtu.be/…">' +
+      '<label for="fPas">Pasos (uno por línea; una línea que empieza con # es un subtítulo)</label><textarea id="fPas" style="min-height:220px">' + esc((x.final.pasos || []).join('\n')) + '</textarea>' +
+      '<label for="fDoc">Guías en PDF (una por línea: Nombre | link)</label><textarea id="fDoc" style="min-height:90px" placeholder="Guía BUK paso 1 | guia-buk-1.pdf">' + esc((x.final.docs || []).map(function (d) { return d.t + ' | ' + d.u; }).join('\n')) + '</textarea>' +
+      '<p class="hint">Para el link de cada PDF: súbelo a GitHub junto a los demás archivos y escribe solo su nombre (por ejemplo <b>guia-buk-1.pdf</b>), o pega un link de Google Drive compartido como "Cualquier persona con el enlace".</p>' +
       '<h3>Preguntas de la prueba</h3><p class="hint">Primera línea: la pregunta. Debajo, una alternativa por línea; marca la correcta con <b>*</b> al inicio. Línea en blanco entre preguntas.</p>' +
       '<textarea id="cPre" style="min-height:320px">' + esc(x.preguntas.map(function (q) { return [q.p].concat(q.o.map(function (o, j) { return (j === q.c ? '*' : '') + o; })).join('\n'); }).join('\n\n')) + '</textarea>' +
       '<h3>Aprobación, tiempo de inducción e informes</h3><div class="grid">' +
@@ -996,10 +1012,15 @@ function vConfig() {
         return { p: b[0], o: o, c: k };
       });
       if (!err && !preguntas.length) err = 'Agrega al menos una pregunta.';
+      var fVid = $('#fVid').value.trim();
+      if (!err && fVid && !ytId(fVid) && !/^[\w.\-\/]+\.mp4$/i.test(fVid)) err = 'El video del paso final debe ser un link de YouTube o el nombre de un archivo .mp4.';
+      var docs = $('#fDoc').value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean).map(function (l) { var k = l.lastIndexOf('|'); return k < 0 ? { t: l.replace(/^.*\//, ''), u: l } : { t: l.slice(0, k).trim(), u: l.slice(k + 1).trim() }; });
+      if (!err && docs.some(function (d) { return !/^(https:\/\/|[\w.\-\/]+\.pdf$)/i.test(d.u); })) err = 'Revisa las guías PDF: cada línea debe ser "Nombre | link" con un link https:// o el nombre del archivo .pdf.';
       if (err) { $('#cE').textContent = err; return; }
       $('#cE').textContent = '';
       var b = this; busy(b, true, 'Guardando…');
       api('guardarConfig', { config: { empresas: empresasG, videos: videos, preguntas: preguntas, minimo: +$('#cMin').value || 78, tiempo_modo: $('#cTm').value, tiempo_fijo: +$('#cTf').value || 60, vigencia_link: +$('#cVg').value || 30,
+        final: { activo: $('#fAct').checked, titulo: $('#fTit').value.trim(), texto: $('#fTxt').value.trim(), video: fVid, pasos: $('#fPas').value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean), docs: docs },
         correos_resumen: $('#cRes').value.trim(), resumen_dia: +$('#cRd').value, resumen_hora: +$('#cRh').value } })
         .then(function () { return api('yo'); })
         .then(function (r) { empresas = r.empresas; toast('Configuración guardada'); busy(b, false); vConfig(); })
@@ -1152,6 +1173,22 @@ function tPrueba() {
       .catch(function (e) { $('#tE').textContent = errMsg(e); busy(b, false); });
   };
 }
+function pasoFinal(f) {
+  if (!f || f.activo === false || (!f.video && !(f.docs || []).length && !f.texto && !(f.pasos || []).length)) return '';
+  var id = ytId(f.video || ''), mp4 = /\.mp4$/i.test(f.video || '');
+  var pasos = '', n = 0, abierta = false;
+  (f.pasos || []).forEach(function (l) {
+    if (/^#/.test(l)) { if (abierta) pasos += '</ol>'; pasos += '<h4>' + esc(l.replace(/^#+\s*/, '')) + '</h4><ol class="pasos">'; abierta = true; n = 0; }
+    else { if (!abierta) { pasos += '<ol class="pasos">'; abierta = true; } pasos += '<li>' + esc(l) + '</li>'; n++; }
+  });
+  if (abierta) pasos += '</ol>';
+  return '<div class="final"><div class="final-cab"><span class="final-ico">✍️</span><h3>' + esc(f.titulo) + '</h3></div>' +
+    (f.texto ? '<p>' + esc(f.texto).replace(/\n/g, '<br>') + '</p>' : '') +
+    (mp4 ? '<div class="vvert"><video controls playsinline preload="metadata" poster="' + esc(f.video.replace(/\.mp4$/i, '.jpg')) + '" src="' + esc(f.video) + '"></video></div>' : '') +
+    (id ? '<div class="player" style="margin:12px 0"><iframe src="https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1" title="' + esc(f.titulo) + '" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>' : '') +
+    pasos +
+    ((f.docs || []).length ? '<h4>Guías para descargar</h4><div class="row" style="margin-top:6px">' + f.docs.map(function (d) { return '<a class="btn" target="_blank" rel="noopener" href="' + esc(d.u) + '">📄 ' + esc(d.t) + '</a>'; }).join('') + '</div>' : '') + '</div>';
+}
 function tRes() {
   var r = tw.res;
   $('#tb').innerHTML = '<div class="big" style="color:var(--' + (r.aprobado ? 'ok' : 'bad') + ')">' + esc(r.pct) + '%</div>' +
@@ -1160,6 +1197,7 @@ function tRes() {
     (tw.prueba ? '<p><b>Modo prueba:</b> este resultado no se guardó ni se enviaron correos.</p><div class="row"><button class="btn" id="tCert">Ver certificado de ejemplo</button><button class="btn pri" id="tSalir">Volver al panel</button></div>'
                : '<p>' + (r.aprobado ? 'Tu resultado y tu certificado quedaron registrados y fueron enviados a tu supervisor y al experto en prevención de riesgos. Este link ya no se puede volver a usar.' : 'Vuelve a ver los videos y rinde la prueba otra vez.') + '</p>') +
     (r.aprobado ? '' : '<div class="row"><button class="btn pri full" id="tR">Volver a intentarlo</button></div>') +
+    (r.aprobado ? pasoFinal(ind.final) : '') +
     (r.detalle && r.detalle.length ? '<h3 style="margin-top:26px">Revisa tus respuestas</h3><div class="list">' + r.detalle.map(function (d, i) {
       return '<div class="it fb ' + (d.ok ? 'bien' : 'mal') + '"><p style="font-weight:600;margin-bottom:6px">' + (d.ok ? '✓ ' : '✗ ') + (i + 1) + '. ' + esc(d.p) + '</p>' +
         (d.ok ? '<p class="okm" style="margin:0">Correcto: ' + esc(d.correcta) + '</p>'
