@@ -1,6 +1,6 @@
 /* Service worker de Inducción DS 44: guarda la app para abrirla rápido.
    Las llamadas al servidor nunca se guardan en caché. */
-var CACHE = 'induccion-ds44-v10';
+var CACHE = 'induccion-ds44-v11';
 var ARCHIVOS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', function (e) {
