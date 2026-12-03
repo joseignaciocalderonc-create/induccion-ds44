@@ -180,6 +180,7 @@ ol.ruta{margin:0;padding-left:20px}ol.ruta li{margin:3px 0}
 .banda + .achs{margin-top:0;border-top-left-radius:0;border-top-right-radius:0;border-color:#1d7a46}
 .mis-resp{margin-top:14px}
 @media(max-width:600px){.partes{top:58px}.parte{font-size:13.5px;padding:10px}}
+.gracias{text-align:center}.gracias .lema{font-size:17px;line-height:1.5;margin:10px 0 16px;color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .chip{font:600 13px var(--f-txt);min-height:36px;padding:6px 14px;border-radius:99px;border:1px solid var(--line2);background:#fff;color:#384152;cursor:pointer}
 .chip.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
@@ -236,24 +237,6 @@ var MARCAS = {
   'lungo':             { nombre: 'Lungo Gastronomía', archivo: 'logo-lungo.png', color: '#1c1c1c', color2: '#b07a5a', tinta: '#ffffff', oscuro: false }
 };
 var MARCA_GRUPO = 'md-administracion';
-/* RUT de cada razón social SOLO para el CSV de inscripción masiva en ACHS (no se muestra en la app). Clave = marca. */
-var RUT_EMPRESA_ACHS = { 'md-aseo': '78508310-5' };
-/* Las razones sociales sin instalaciones cargadas no aparecen en las listas desplegables. */
-function conDatos(e) { return !e || !Array.isArray(e.instalaciones) || e.instalaciones.length > 0; }
-/* "Mujica y Docmac Ltda. (Aseo)" y "Mujica y Docmac Ltda." son la misma razón social: se muestra siempre como
-   "Mujica y Docmac Ltda." y con su logo (md-aseo). Se aplica a todo lo que llega del servidor. */
-var RE_MD_LTDA = /mujica\s*(?:y|&)\s*docmac\s*ltda\.?(?:\s*\(\s*aseo\s*\))?/gi;
-function esMdLtda(v) { return typeof v === 'string' && /^\s*mujica\s*(?:y|&)\s*docmac\s*ltda\.?(?:\s*\(\s*aseo\s*\))?\s*$/i.test(v); }
-function normalizarMd(o) {
-  if (typeof o === 'string') return o.replace(RE_MD_LTDA, 'Mujica y Docmac Ltda.').replace(/Ltda\.\./g, 'Ltda.');
-  if (Array.isArray(o)) return o.map(normalizarMd);
-  if (o && typeof o === 'object') {
-    var md = esMdLtda(o.empresa) || esMdLtda(o.nombre) && ('instalaciones' in o || 'marca' in o) && !('clave' in o);
-    Object.keys(o).forEach(function (k) { o[k] = normalizarMd(o[k]); });
-    if (md && 'marca' in o) o.marca = 'md-aseo';
-  }
-  return o;
-}
 function marcaDe(k) { return MARCAS[k] || MARCAS[MARCA_GRUPO]; }
 function hexRgb(h) { var n = parseInt(String(h).slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
 var NARANJA = hexRgb(MARCAS[MARCA_GRUPO].color), TINTA = [21, 27, 38], GRIS = [96, 104, 118], LINEA = [221, 226, 234];
@@ -268,10 +251,11 @@ function fmtFecha(f, conHora) {
 }
 function fmtHora(f) { var s = fmtFecha(f, true); return s ? s.slice(11) : ''; }
 
-/** Tiempo de inducción: siempre el tiempo real registrado (desde que la persona ingresa sus datos hasta que envía
-    la prueba y la aprueba), redondeado a 5 minutos. El parámetro t se ignora (antes existía una duración fija). */
+/** Tiempo de inducción. t = { modo: 'real' | 'fijo', fijo: minutos }. Real: redondeado a 5 minutos. */
 function fmtDuracion(min, t) {
-  min = Number(min); if (!min) return ''; min = Math.max(5, Math.round(min / 5) * 5);
+  t = t || {};
+  if (t.modo !== 'real') min = Number(t.fijo) || 60;
+  else { min = Number(min); if (!min) return ''; min = Math.max(5, Math.round(min / 5) * 5); }
   var h = Math.floor(min / 60), m = min % 60;
   return h ? h + (h === 1 ? ' hora' : ' horas') + (m ? ' ' + m + ' min' : '') : m + ' min';
 }
@@ -390,7 +374,7 @@ function informeExcel(XLSX, c, tiempo) {
   }
   hoja('Detalle', [['Persona trabajadora', 'RUT', 'Correo', 'Cargo', 'Razón social', 'Instalación', 'Fecha de inducción', 'Hora de inducción', 'Link enviado por', 'Rol de quien envió el link', 'Resultado', 'Porcentaje', 'Tiempo de inducción']]
     .concat(c.personas.map(function (p) { return [p.nombre, p.rut, p.correo, p.cargo, p.empresa, p.instalacion, fmtFecha(p.fecha), fmtHora(p.fecha), p.supervisor, p.creadorRol, p.estado, p.pct == null ? '' : p.pct + '%', p.fecha ? fmtDuracion(p.duracion, tiempo) : '']; })),
-    [30, 14, 24, 32, 26, 16, 15, 24, 30, 12, 11, 18]);
+    [30, 14, 30, 24, 32, 26, 16, 15, 24, 30, 12, 11, 18]);
   hoja('Por razón social', [['Razón social', 'Enviadas', 'Aprobadas', 'Reprobadas', 'Pendientes', 'Cumplimiento %']]
     .concat(c.porEmpresa.map(function (x) { return [x.empresa, x.enviados, x.aprobados, x.reprobados, x.pendientes, x.cumplimiento]; })), [34, 10, 10, 11, 11, 15]);
   hoja('Por instalación', [['Razón social', 'Instalación', 'Enviadas', 'Aprobadas', 'Reprobadas', 'Pendientes', 'Cumplimiento %']]
@@ -552,7 +536,7 @@ function api(accion, datos) {
         if (j.error === 'SESION') { token = null; yo = null; LS.set('ind44_tk', null); vAcceso('ingresar', 'Tu sesión expiró. Ingresa de nuevo.'); }
         throw new Error(j.error);
       }
-      return normalizarMd(j.data);
+      return j.data;
     });
 }
 function errMsg(e) { return (e && e.message) || String(e); }
@@ -600,7 +584,7 @@ function vAcceso(vista, aviso) {
     return;
   }
   app.innerHTML = '<div class="card narrow"><h2>Crear cuenta</h2>' +
-    '<label for="rRol">Soy</label><select id="rRol"><option value="supervisor">Supervisor/a</option><option value="encargado">Encargado/a de Centro</option><option value="experto">Experto/a en Prevención de Riesgos</option></select>' +
+    '<label for="rRol">Soy</label><select id="rRol"><option value="supervisor">Supervisor/a</option><option value="encargado">Encargado/a de Centro</option><option value="coadmin">Co-administrador/a (solo revisa informes)</option><option value="experto">Experto/a en Prevención de Riesgos</option></select>' +
     '<div id="rEmpBox"><label for="rEmp">Razón social a la que perteneces</label><select id="rEmp"><option value="">Cargando…</option></select></div>' +
     '<label for="rN">Nombre completo</label><input id="rN" autocomplete="name">' +
     '<label for="rC">Correo</label><input id="rC" type="email" autocomplete="email">' +
@@ -614,7 +598,7 @@ function vAcceso(vista, aviso) {
   fonoActivar($('#rT'));
   $('#rRol').onchange = function (e) { var ex = e.target.value === 'experto'; $('#rRegBox').hidden = !ex; $('#rEmpBox').hidden = ex; };
   api('publico').then(function (r) {
-    $('#rEmp').innerHTML = '<option value="">Elige tu razón social</option>' + r.empresas.filter(conDatos).map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(e.nombre) + '</option>'; }).join('');
+    $('#rEmp').innerHTML = '<option value="">Elige tu razón social</option>' + r.empresas.map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(e.nombre) + '</option>'; }).join('');
   }).catch(function () { $('#rEmp').innerHTML = '<option value="">No se pudo cargar</option>'; });
   $('#rV').onclick = function () { vAcceso('ingresar'); };
   $('#rB').onclick = function () {
@@ -672,17 +656,19 @@ function instalarApp() {
 
 /* ================= PANEL ================= */
 function esExperto() { return yo && yo.rol === 'experto'; }
+function esCoadmin() { return yo && yo.tipo === 'Co-administrador'; }
 function panel() {
   $('#who').innerHTML = '<b>' + esc(yo.nombre) + '</b>' + (yo.admin ? 'Administrador' : esExperto() ? 'Experto en prevención' : (yo.tipo || 'Supervisor') + (yo.empresa ? ' · ' + esc(yo.empresa) : ''));
   var tabs = yo.admin
     ? [['enviar', 'Enviar inducción'], ['cumplimiento', 'Cumplimiento'], ['achs', 'Capacitación ACHS'], ['equipo', 'Equipo'], ['config', 'Configuración'], ['cuenta', 'Cuenta']]
     : esExperto()
       ? [['enviar', 'Enviar inducción'], ['cumplimiento', 'Cumplimiento'], ['achs', 'Capacitación ACHS'], ['cuenta', 'Cuenta']]
+      : esCoadmin() ? [['cumplimiento', 'Cumplimiento'], ['achs', 'Capacitación ACHS'], ['cuenta', 'Cuenta']]
       : [['enviar', 'Enviar inducción'], ['cumplimiento', 'Inducciones'], ['achs', 'Capacitación ACHS'], ['cuenta', 'Cuenta']];
   var nav = $('#nav'); nav.hidden = false;
   nav.innerHTML = tabs.map(function (t) { return '<button data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('');
   nav.querySelectorAll('button').forEach(function (b) { b.onclick = function () { ir(b.dataset.t); }; });
-  ir('enviar');
+  ir(esCoadmin() ? 'cumplimiento' : 'enviar');
 }
 function ir(t) {
   tab = t;
@@ -695,8 +681,8 @@ function fallo(e) { app.innerHTML = '<div class="card"><p class="err">' + esc(er
 
 /* ---- Enviar inducción ---- */
 function vEnviar() {
-  var emps = empresas.filter(conDatos);
-  var prueba = yo.admin ? '<div class="card" style="background:#fff"><h3 style="margin-top:0">Modo prueba</h3><p class="hint">Recorre la inducción tal como la ve la persona trabajadora. No se guarda ningún resultado ni se envían correos.</p><div class="grid" style="align-items:end"><div><label for="mE">Razón social</label><select id="mE">' + emps.map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(e.nombre) + '</option>'; }).join('') + '</select></div><div><button class="btn full" id="mP" style="margin-top:14px">Probar la inducción como trabajador</button></div></div></div>' : '';
+  var emps = empresas;
+  var prueba = yo.admin ? '<div class="card" style="background:#fff"><h3 style="margin-top:0">Modo prueba</h3><p class="hint">Recorre la inducción tal como la ve la persona trabajadora. No se guarda ningún resultado ni se envían correos.</p><div class="grid" style="align-items:end"><div><label for="mE">Razón social</label><select id="mE">' + empresas.map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(e.nombre) + '</option>'; }).join('') + '</select></div><div><button class="btn full" id="mP" style="margin-top:14px">Probar la inducción como trabajador</button></div></div></div>' : '';
   if (!emps.length) {
     app.innerHTML = '<div class="card"><h2>Enviar inducción</h2><p>' + (yo.admin ? 'Primero agrega razones sociales e instalaciones en <b>Configuración</b>.' : esExperto() ? 'Aún no hay razones sociales configuradas.' : 'Aún no tienes una razón social asignada. Pídeselo al administrador.') + '</p></div>';
     return;
@@ -756,7 +742,7 @@ function vCumplimiento() {
         Object.keys(mapa[e]).sort().map(function (i) { return '<option value="I|' + esc(e) + '|' + esc(i) + '">' + esc(i) + '</option>'; }).join('') + '</optgroup>';
     }).join('');
     var estados = [['', 'Todas'], ['cumple', 'Cumplen (aprobadas)'], ['incumple', 'No cumplen'], ['Pendiente', 'Pendientes'], ['Reprobado', 'Reprobadas']];
-    app.innerHTML = '<div class="card"><h2>' + (esExperto() ? 'Cumplimiento de la inducción' : 'Inducciones de ' + esc(yo.empresa || 'tu razón social')) + '</h2>' +
+    app.innerHTML = '<div class="card"><h2>' + (esExperto() || esCoadmin() ? 'Cumplimiento de la inducción' + (esCoadmin() ? ' – ' + esc(yo.empresa || '') : '') : 'Inducciones de ' + esc(yo.empresa || 'tu razón social')) + '</h2>' +
       '<label for="fQ" style="margin-top:6px">Buscar</label><input id="fQ" type="search" placeholder="Nombre, RUT, cargo, instalación o supervisor">' +
       '<div class="chips" id="fS">' + estados.map(function (x, k) { return '<button class="chip' + (k ? '' : ' on') + '" data-s="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
       '<div class="grid g2"><div><label for="fL">Razón social / instalación</label><select id="fL">' + lugares + '</select></div>' +
@@ -764,7 +750,7 @@ function vCumplimiento() {
       '<div class="grid g2" id="fFechas" hidden><div><label for="fD">Desde</label><input id="fD" type="date"></div><div><label for="fH">Hasta</label><input id="fH" type="date"></div></div>' +
       '<p class="hint" id="fRes" style="margin:12px 0 0"></p>' +
       '<div class="row"><button class="btn sm" id="fX" style="border:0;background:none;color:var(--sup);padding-left:0">Limpiar filtros</button></div>' +
-      (esExperto() ? '<div class="row" style="margin-top:6px"><button class="btn pri" id="xPdf">Descargar PDF</button><button class="btn" id="xXls">Descargar Excel</button><button class="btn" id="xMail">Enviar resumen por correo</button></div><p class="hint" style="margin:8px 0 0">El informe incluye exactamente lo que estás viendo con estos filtros.</p>' : '') +
+      (esExperto() || esCoadmin() ? '<div class="row" style="margin-top:6px"><button class="btn pri" id="xPdf">Descargar PDF</button><button class="btn" id="xXls">Descargar Excel</button>' + (esExperto() ? '<button class="btn" id="xMail">Enviar resumen por correo</button>' : '') + '</div><p class="hint" style="margin:8px 0 0">El informe incluye exactamente lo que estás viendo con estos filtros.</p>' : '') +
       '</div><div class="kpis" id="k"></div><div class="card" id="tInst"></div><div class="card"><h3 style="margin-top:0">Personas</h3><div class="list" id="tPer"></div></div>';
 
     var estado = '';
@@ -826,7 +812,7 @@ function vCumplimiento() {
           '<div class="meta">' + (p.rut || linkDe(p).rut ? 'RUT ' + esc(p.rut || linkDe(p).rut) + ' · ' : '') + (p.cargo ? esc(p.cargo) + ' · ' : '') + esc(p.empresa) + ' · ' + esc(p.instalacion) + '</div>' +
           '<div class="meta">' + (p.fecha ? 'Inducción ' + esc(fmtFecha(p.fecha, true)) + (fmtDuracion(p.duracion, d.tiempo) ? ' · ' + esc(fmtDuracion(p.duracion, d.tiempo)) : '') : 'Pendiente desde el ' + esc(fmtFecha(p.enviado))) + ' · Link enviado por: ' + esc(creadorTxt(p.supervisor, p.creadorRol)) + (p.intentos > 1 ? ' · ' + p.intentos + ' intentos' : '') + '</div>' +
           '<div class="row" style="margin-top:8px">' + (p.resultado ? '<button class="btn sm" data-cert="' + k + '">Certificado PDF</button>' : '') +
-          (p.estado !== 'Aprobado' ? '<button class="btn sm" data-re="' + k + '">Reenviar link</button>' : '') +
+          (p.estado !== 'Aprobado' && !esCoadmin() ? '<button class="btn sm" data-re="' + k + '">Reenviar link</button>' : '') +
           (yo.admin ? '<button class="btn sm peligro" data-borrar="' + k + '">Eliminar</button>' : '') + '</div></div>';
       }).join('') + (c.personas.length > 300 ? '<p class="hint">Se muestran 300 de ' + c.personas.length + '. Descarga el informe para verlas todas.</p>' : '') : '<p class="hint">No hay personas con estos filtros.</p>';
       $('#tPer').querySelectorAll('[data-cert]').forEach(function (b) { b.onclick = function () { certificado(c.personas[+b.dataset.cert].resultado, b); }; });
@@ -850,7 +836,7 @@ function vCumplimiento() {
       estado = ''; $('#fS').querySelectorAll('.chip').forEach(function (x, k) { x.classList.toggle('on', !k); }); pinta();
     };
     pinta();
-    if (esExperto()) {
+    if (esExperto() || esCoadmin()) {
       var titulos = { cumplimiento: 'Informe de cumplimiento', incumplimiento: 'Informe de incumplimiento', todo: 'Informe de cumplimiento e incumplimiento' };
       var nombreArch = function () { return titulos[actual.tipo] + ' inducción DS44 ' + fmtFecha(new Date()); };
       $('#xPdf').onclick = function () {
@@ -874,7 +860,7 @@ function vCumplimiento() {
           descargar(nombreArch() + '.xlsx', new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); busy(b, false);
         }).catch(function (e) { toast(errMsg(e)); busy(b, false); });
       };
-      $('#xMail').onclick = function () {
+      if ($('#xMail')) $('#xMail').onclick = function () {
         var b = this; busy(b, true, 'Enviando…');
         api('resumenAhora').then(function (r) { toast('Resumen enviado a ' + r.destinos + ' correo(s).'); busy(b, false); })
           .catch(function (e) { toast('No se pudo enviar: ' + errMsg(e)); busy(b, false); });
@@ -925,7 +911,7 @@ function vEquipo() {
     if (tab !== 'equipo') return;
     var us = x.usuarios, emps = x.empresas;
     var invit = 'Hola, crea tu cuenta de supervisor para enviar inducciones de seguridad en ' + appUrl() + ' (elige "Supervisor/a" y tu razón social). Te aprobaré apenas te registres.';
-    var empOpts = function (sel) { return '<option value="">— Sin asignar —</option>' + emps.filter(function (e) { return conDatos(e) || e.id === sel; }).map(function (e) { return '<option value="' + esc(e.id) + '"' + (e.id === sel ? ' selected' : '') + '>' + esc(e.nombre) + '</option>'; }).join(''); };
+    var empOpts = function (sel) { return '<option value="">— Sin asignar —</option>' + emps.map(function (e) { return '<option value="' + esc(e.id) + '"' + (e.id === sel ? ' selected' : '') + '>' + esc(e.nombre) + '</option>'; }).join(''); };
     var instHtml = function (u) {
       var e = emps.filter(function (z) { return z.id === u.empresaId; })[0];
       if (!e || !e.instalaciones.length) return '';
@@ -948,7 +934,7 @@ function vEquipo() {
     var tarjeta = function (u) {
       return '<div class="it" data-id="' + esc(u.id) + '"><div class="top"><b>' + esc(u.nombre) + '</b><span class="tag ' + esc(u.estado) + '">' + esc(u.estado) + '</span></div>' +
         '<div class="meta">' + esc(u.correo) + (u.telefono ? ' · ' + esc(u.telefono) : '') + (u.registro ? ' · Reg. ' + esc(u.registro) : '') + '</div>' +
-        '<div class="grid g2" style="margin-top:2px"><div><label>Perfil</label><select data-rol><option value="supervisor"' + (u.rol === 'supervisor' && !u.tipo ? ' selected' : '') + '>Supervisor</option><option value="encargado"' + (u.rol === 'supervisor' && u.tipo ? ' selected' : '') + '>Encargado de Centro</option><option value="experto"' + (u.rol === 'experto' ? ' selected' : '') + '>Experto en prevención</option></select></div>' +
+        '<div class="grid g2" style="margin-top:2px"><div><label>Perfil</label><select data-rol><option value="supervisor"' + (u.rol === 'supervisor' && !u.tipo ? ' selected' : '') + '>Supervisor</option><option value="encargado"' + (u.rol === 'supervisor' && u.tipo === 'Encargado de Centro' ? ' selected' : '') + '>Encargado de Centro</option><option value="coadmin"' + (u.rol === 'supervisor' && u.tipo === 'Co-administrador' ? ' selected' : '') + '>Co-administrador</option><option value="experto"' + (u.rol === 'experto' ? ' selected' : '') + '>Experto en prevención</option></select></div>' +
         (u.rol === 'supervisor' ? '<div><label>Razón social</label><select data-emp>' + empOpts(u.empresaId) + '</select></div>' : '') + '</div>' +
         (u.rol === 'supervisor' && u.empresaId ? instHtml(u) : '') + (u.rol === 'experto' ? aprHtml(u) : '') +
         '<div class="row" style="margin-top:10px">' + (u.estado === 'activo' ? '<button class="btn sm" data-e="suspendido">Suspender</button>' : '<button class="btn sm pri" data-e="activo">' + (u.estado === 'pendiente' ? 'Aprobar' : 'Reactivar') + '</button>') +
@@ -994,7 +980,7 @@ function vConfig() {
   api('config').then(function (x) {
     if (tab !== 'config') return;
     var aj = x.ajustes || {};
-    tiempoCfg = { modo: 'real' }; vigenciaLink = aj.vigencia_link || 30;
+    tiempoCfg = { modo: aj.tiempo_modo || 'fijo', fijo: aj.tiempo_fijo || 60 }; vigenciaLink = aj.vigencia_link || 30;
     var faltas = x.empresas.map(function (e) { var f = []; if (!e.aprId) f.push('APR a cargo'); if (!e.instalaciones.length) f.push('instalaciones'); if (!(e.cargos || []).length) f.push('cargos'); return f.length ? '<li><b>' + esc(e.nombre) + ':</b> falta ' + f.join(', ') + '</li>' : ''; }).join('');
     var emps = x.empresas.map(function (e) { return { id: e.id, nombre: e.nombre, marca: e.marca, aprId: e.aprId, inst: e.instalaciones.map(function (i) { return i.nombre; }).join('\n'), cargos: (e.cargos || []).join('\n'), temario: (e.temario || []).join('\n') }; });
     app.innerHTML = '<div class="card"><h2>Configuración</h2><p class="sub">Los cambios se aplican a las inducciones que se envíen desde ahora.</p>' +
@@ -1030,9 +1016,10 @@ function vConfig() {
       '<textarea id="cPre" style="min-height:320px">' + esc(x.preguntas.map(function (q) { return [q.p].concat(q.o.map(function (o, j) { return (j === q.c ? '*' : '') + o; })).join('\n'); }).join('\n\n')) + '</textarea>' +
       '<h3>Aprobación, tiempo de inducción e informes</h3><div class="grid">' +
       '<div><label for="cMin">Porcentaje mínimo de aprobación</label><input id="cMin" type="number" min="1" max="100" value="' + esc(aj.minimo || 78) + '"></div>' +
-      '</div>' +
+      '<div><label for="cTm">Tiempo de inducción que se informa</label><select id="cTm"><option value="fijo"' + (aj.tiempo_modo !== 'real' ? ' selected' : '') + '>Duración fija del programa</option><option value="real"' + (aj.tiempo_modo === 'real' ? ' selected' : '') + '>Tiempo real registrado (redondeado a 5 min)</option></select></div>' +
+      '<div id="cTfBox"' + (aj.tiempo_modo === 'real' ? ' hidden' : '') + '><label for="cTf">Duración del programa (minutos)</label><input id="cTf" type="number" min="5" max="480" value="' + esc(aj.tiempo_fijo || 60) + '"></div></div>' +
       '<div class="grid"><div><label for="cVg">Vigencia del link si no se usa (días)</label><input id="cVg" type="number" min="1" max="365" value="' + esc(aj.vigencia_link || 30) + '"></div></div>' +
-      '<p class="hint">El tiempo real se mide desde que la persona trabajadora ingresa sus datos hasta que envía la prueba y la aprueba (si reprueba y repite, sigue contando).</p>' +
+      '<p class="hint">El tiempo real se mide desde que la persona abre la inducción hasta que envía la prueba.</p>' +
       '<label for="cRes">Otros correos que reciben el resumen semanal (separados por coma)</label><input id="cRes" value="' + esc(aj.correos_resumen || '') + '" placeholder="gerencia@empresa.cl, rrhh@empresa.cl">' +
       '<div class="grid g2"><div><label for="cRd">Día del resumen semanal</label><select id="cRd">' + ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'].map(function (n, i) { return '<option value="' + i + '"' + (i === (aj.resumen_dia == null ? 1 : +aj.resumen_dia) ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></div>' +
       '<div><label for="cRh">Hora del resumen semanal</label><select id="cRh">' + Array.apply(null, Array(24)).map(function (_, h) { return '<option value="' + h + '"' + (h === (aj.resumen_hora == null ? 8 : +aj.resumen_hora) ? ' selected' : '') + '>' + (h < 10 ? '0' : '') + h + ':00</option>'; }).join('') + '</select></div></div>' +
@@ -1040,6 +1027,7 @@ function vConfig() {
       '<div class="err" id="cE"></div><div class="row"><button class="btn pri full" id="cB">Guardar configuración</button></div></div>' +
       '<div class="card peligro-zona"><h3 style="margin-top:0">Dejar la app en blanco</h3><p class="hint">Borra <b>todas</b> las inducciones enviadas y sus resultados (por ejemplo, las de prueba antes de presentar la app). No borra las cuentas ni la configuración. No se puede deshacer.</p>' +
       '<label for="bTxt">Escribe BORRAR para confirmar</label><input id="bTxt" autocomplete="off"><div class="row"><button class="btn peligro" id="bBtn">Borrar todas las inducciones</button></div></div>';
+    $('#cTm').onchange = function () { $('#cTfBox').hidden = this.value !== 'fijo'; };
     $('#bBtn').onclick = function () {
       var b = this; if ($('#bTxt').value.trim().toUpperCase() !== 'BORRAR') { toast('Escribe BORRAR para confirmar.'); return; }
       busy(b, true, 'Borrando…');
@@ -1142,7 +1130,7 @@ function vConfig() {
       if (err) { $('#cE').textContent = err; return; }
       $('#cE').textContent = '';
       var b = this; busy(b, true, 'Guardando…');
-      api('guardarConfig', { config: { empresas: empresasG, videos: videos, preguntas: preguntas, minimo: +$('#cMin').value || 78, tiempo_modo: 'real', vigencia_link: +$('#cVg').value || 30,
+      api('guardarConfig', { config: { empresas: empresasG, videos: videos, preguntas: preguntas, minimo: +$('#cMin').value || 78, tiempo_modo: $('#cTm').value, tiempo_fijo: +$('#cTf').value || 60, vigencia_link: +$('#cVg').value || 30,
         achs: { codigo: $('#hCod').value.trim(), contenido: $('#hCon').value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean), activo: $('#hAct').checked, plazo: +$('#hPl').value || 30, recordatorios: $('#hRec').checked, curso: $('#hCur').value.trim(), modulos: $('#hMod').value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean),
           urlCuenta: $('#hUc').value.trim(), urlCapacita: $('#hUa').value.trim(), video1: $('#hV1').value.trim(), video2: $('#hV2').value.trim() },
         final: { activo: $('#fAct').checked, titulo: $('#fTit').value.trim(), texto: $('#fTxt').value.trim(), video: fVid, pasos: $('#fPas').value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean), docs: docs },
@@ -1180,7 +1168,7 @@ function iniciarTrabajador(prueba) {
     if (!ind) { app.innerHTML = '<div class="card narrow"><h2>Link no válido</h2><p>Este link no existe o ya no está activo. Pide uno nuevo a tu supervisor.</p></div>'; return; }
     if (ind.vencido) { aplicarMarca(ind.marca); app.innerHTML = '<div class="card narrow"><div class="cabtrab">' + imgMarca(ind.marca) + '</div><h2>Link vencido</h2><p>Este link de inducción de ' + esc(ind.empresa) + ' ya venció porque no se usó a tiempo.</p><p class="hint">Pide a tu supervisor que te lo renueve; puedes seguir usando este mismo link una vez renovado.</p></div>'; return; }
     if (ind.caducado) { vAprobado(); return; }
-    aplicarMarca(ind.marca);
+    aplicarMarca(ind.marca); tw.inicio = Date.now();
     var verIntro = !LS.get('ind44_intro_' + (CODIGO || 'prueba'));
     tw.d = prueba ? { nombre: 'Persona de prueba', rut: '11.111.111-1', cargo: (ind.cargos || [])[0] || 'Cargo de prueba', correo: '', telefono: '' }
                   : { nombre: ind.trabajador || '', rut: ind.rut || '', correo: ind.correo || '', telefono: ind.telefono || '' };
@@ -1226,8 +1214,6 @@ function pasoT() {
   scrollTo(0, 0);
 }
 function tDatos() {
-  /* El tiempo de inducción parte cuando la persona ingresa sus datos (se guarda en el equipo por si recarga la página). */
-  if (!tw.inicio) { var kIni = 'ind44_ini_' + (CODIGO || 'prueba'); tw.inicio = (!tw.prueba && +LS.get(kIni)) || Date.now(); if (!tw.prueba) LS.set(kIni, String(tw.inicio)); }
   $('#tb').innerHTML = '<div class="cabtrab">' + imgMarca(ind.marca) + '<button class="btn sm" id="tPasos" style="margin-left:auto">ℹ️ Ver los pasos</button></div><h2>Inducción de seguridad</h2><p class="sub">Razón social: <b id="xE"></b><br>Instalación: <b id="xI"></b></p>' +
     '<p>Verás ' + ind.videos.length + ' videos y luego responderás una prueba de ' + ind.total + ' preguntas. Para aprobar necesitas ' + esc(criterioTxt(ind)) + '.</p>' +
     '<div class="grid"><div><label for="tN">Nombre completo</label><input id="tN" autocomplete="name"></div>' +
@@ -1235,7 +1221,7 @@ function tDatos() {
     (ind.cargos && ind.cargos.length
       ? '<div><label for="tC">Cargo</label><select id="tC"><option value="">Elige tu cargo</option>' + ind.cargos.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select><p class="hint" style="margin:4px 0 0">Según lo indicado en tu contrato de trabajo.</p></div>'
       : '<div><label for="tC">Cargo</label><input id="tC"></div>') +
-    '<div><label for="tM">Correo</label><input id="tM" type="email" autocomplete="email" inputmode="email" placeholder="nombre@correo.cl"><p class="hint" style="margin:4px 0 0">Obligatorio: aquí te inscribiremos en el curso ACHS.</p></div>' +
+    '<div><label for="tM">Correo</label><input id="tM" type="email" autocomplete="email" autocapitalize="none" placeholder="nombre@correo.cl"><p class="hint" style="margin:4px 0 0">Obligatorio: aquí te inscribiremos en el curso ACHS.</p></div>' +
     '<div><label for="tF">Teléfono</label>' + fonoHtml('tF') + '</div></div>' +
     '<div class="err" id="tE"></div><div class="row"><button class="btn pri full" id="tB">Continuar</button></div>';
   $('#xE').textContent = ind.empresa; $('#xI').textContent = ind.instalacion;
@@ -1246,9 +1232,9 @@ function tDatos() {
   if (ind.rut && !tw.prueba) { $('#tR').value = ind.rut; $('#tR').readOnly = true; $('#tR').nextElementSibling.textContent = 'Este link es personal y está asociado a tu RUT. Si no es tu RUT, avisa a tu supervisor.'; }
   $('#tB').onclick = function () {
     Object.keys(f).forEach(function (k) { tw.d[f[k]] = $('#' + k).value.trim(); });
-    tw.d.rut = rutFmt(tw.d.rut); tw.d.telefono = fonoVal($('#tF')); tw.d.correo = tw.d.correo.replace(/\s/g, '').toLowerCase();
+    tw.d.rut = rutFmt(tw.d.rut); tw.d.telefono = fonoVal($('#tF')); tw.d.correo = String(tw.d.correo || '').replace(/\s+/g, '').toLowerCase(); $('#tM').value = tw.d.correo;
     if ($('#tF').value.trim() && !tw.d.telefono) { $('#tE').textContent = 'El teléfono debe tener 8 dígitos después del +56 9.'; return; }
-    var d = tw.d, e = !d.nombre ? 'Escribe tu nombre completo.' : !rutOK(d.rut) ? 'El RUT no es válido.' : !d.cargo ? 'Elige tu cargo.' : (!d.correo && !tw.prueba) ? 'Escribe tu correo: es obligatorio.' : (d.correo && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(d.correo)) ? 'Revisa tu correo: debe ser como nombre@correo.cl.' : '';
+    var d = tw.d, e = !d.nombre ? 'Escribe tu nombre completo.' : !rutOK(d.rut) ? 'El RUT no es válido.' : !d.cargo ? 'Elige tu cargo.' : ((d.correo || !tw.prueba) && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(d.correo)) ? 'Revisa tu correo: debe ser como nombre@correo.cl.' : '';
     if (e) { $('#tE').textContent = e; return; }
     tw.step = ind.videos.length ? 1 : 2; pasoT();
   };
@@ -1365,7 +1351,7 @@ var parteActual = '';
 function partesFinal() { var p = []; if (ind.final && ind.final.activo !== false) p.push('buk'); if (ind.achs) p.push('achs'); return p; }
 function bukListo() { return LS.get('ind44_buk_' + (CODIGO || 'prueba')) === '1'; }
 function zonaFinal() {
-  var p = partesFinal(); if (!p.length) return '<div class="row" style="margin-top:18px"><button class="btn pri full grande" id="tFin">Terminar y salir</button></div>';
+  var p = partesFinal(); if (!p.length) return '<div class="row" style="margin-top:18px"><button class="btn pri full" id="tFin">Terminar y salir</button></div>';
   var nom = { buk: ['✍️', 'Firma en BUK'], achs: ['🎓', 'Curso ACHS 8 horas'] };
   return '<div class="ahora"><b>Ahora te falta' + (p.length > 1 ? 'n ' + p.length + ' pasos' : ' 1 paso') + ' para terminar:</b></div>' +
     (p.length > 1 ? '<div class="partes" id="partes">' + p.map(function (k, i) { return '<button class="parte" data-p="' + k + '"><span class="pt-n">' + (i + 1) + '</span><span class="pt-t">' + nom[k][0] + ' ' + nom[k][1] + '</span><span class="pt-ok">✓</span></button>'; }).join('') + '</div>' : '') +
@@ -1381,7 +1367,7 @@ function verParte(k, mover) {
   document.querySelectorAll('#partes .parte').forEach(function (b) { b.classList.toggle('on', b.dataset.p === k); b.classList.toggle('hecho', b.dataset.p === 'buk' ? bukListo() : !!(achsReg && achsReg.estado === 'Completado')); });
   var banda = '<div class="banda banda-' + k + '">PARTE ' + n + ' DE ' + tot + ' · ' + (k === 'buk' ? 'FIRMA EN BUK' : 'CURSO ACHS DE 8 HORAS') + '</div>';
   var siguiente = n < tot ? '<div class="row" style="margin-top:18px"><button class="btn pri full grande" id="tSig">Listo, ir a la parte ' + (n + 1) + ': ' + (p[n] === 'achs' ? 'Curso ACHS →' : 'Firma en BUK →') + '</button></div>'
-    : '<div class="row" style="margin-top:22px"><button class="btn pri full grande" id="tFin">Terminar y salir</button></div>';
+    : '<div class="row" style="margin-top:18px"><button class="btn pri full grande" id="tFin">Terminar y salir</button></div>';
   if (k === 'buk') box.innerHTML = banda + pasoFinal(ind.final) + siguiente;
   else { box.innerHTML = banda + moduloAchs(ind.achs) + siguiente; pintarAchs(); }
   if ($('#tBuk') && bukListo()) $('#tBuk').checked = true;
@@ -1395,17 +1381,16 @@ function verParte(k, mover) {
   if (mover) { var z = $('#partes') || box; scrollTo({ top: z.getBoundingClientRect().top + scrollY - 80, behavior: 'smooth' }); }
 }
 function terminar() {
-  var buk = partesFinal().indexOf('buk') >= 0, achs = ind.achs && !(achsReg && achsReg.estado === 'Completado');
+  var buk = partesFinal().indexOf('buk') >= 0 && !bukListo(), achs = ind.achs && !(achsReg && achsReg.estado === 'Completado');
   pararPlayer(); $('#nav').hidden = true;
-  app.innerHTML = '<div class="card narrow" style="text-align:center"><div class="cabtrab" style="justify-content:center">' + imgMarca(ind.marca) + '</div>' +
-    '<div class="big" style="color:var(--ok);font-size:56px">✓</div><h2>¡Gracias por tu participación' + ((tw.d.nombre || '').trim() ? ', ' + esc(tw.d.nombre.trim().split(' ')[0]) : '') + '!</h2>' +
-    '<p>' + (tw.prueba ? 'Modo prueba: no se guardó ningún resultado.' : 'Tu inducción quedó registrada.') + '</p>' +
-    '<p style="font-size:18px;margin:14px 0"><b>La seguridad empieza por ti.</b><br>Trabaja con cuidado, usa tus elementos de protección y vuelve sano a casa. 🦺</p>' +
-    (buk || achs ? '<div class="alerta" style="text-align:left"><span class="alerta-ico">⚠️</span><div><b>No olvides:</b><ul style="margin:6px 0 0;padding-left:18px">' +
+  app.innerHTML = '<div class="card narrow gracias"><div class="cabtrab" style="justify-content:center">' + imgMarca(ind.marca) + '</div>' +
+    '<div class="big" style="color:var(--ok);font-size:56px">✓</div><h2>¡Gracias por tu participación, ' + esc((tw.d.nombre || '').split(' ')[0]) + '!</h2>' +
+    '<p class="lema">La seguridad empieza por ti. Trabaja con cuidado, usa tus elementos de protección y vuelve sano a casa. 🦺</p>' +
+    (achs || buk ? '<div class="alerta" style="text-align:left"><span class="alerta-ico">⚠️</span><div><b>No olvides:</b><ul style="margin:6px 0 0;padding-left:18px">' +
       (buk ? '<li>Firmar tu documento en <b>BUK</b>.</li>' : '') + (achs ? '<li>Hacer tu <b>curso ACHS de 8 horas</b> y enviar tu certificado a tu supervisor. Vuelve con este mismo link.</li>' : '') + '</ul></div></div>' : '') +
-    (tw.prueba ? '<div class="row" style="margin-top:16px"><button class="btn pri full" id="tVolver">Volver al panel</button></div>' : '<p class="hint" style="margin-top:16px">Ya puedes cerrar esta ventana.</p>') + '</div>';
+    (tw.prueba ? '<div class="row"><button class="btn pri full" id="tVol">Volver al panel</button></div>' : '<p class="hint" style="margin-top:16px">Ya puedes cerrar esta ventana.</p>') + '</div>';
   scrollTo(0, 0);
-  if (tw.prueba) { $('#tVolver').onclick = salirPrueba; return; }
+  if (tw.prueba) { $('#tVol').onclick = salirPrueba; return; }
   try { window.close(); } catch (e) {}
 }
 /* ================= CAPACITACIÓN OBLIGATORIA ACHS (persona trabajadora) ================= */
@@ -1581,7 +1566,7 @@ function vAchs() {
           ' · Certificados: ' + arch.length + (f.origen === 'otra' ? '' : ' de ' + mods.length) + '</div>' +
           '<div class="row" style="margin-top:8px">' +
           (x.puedeInscribir && f.estado === 'Pendiente' ? '<button class="btn sm pri" data-ins="' + k + '">Marcar como inscrito y notificar</button>' : '') +
-          (w && f.estado !== 'Completado' ? '<a class="btn sm wa" target="_blank" rel="noopener" href="https://wa.me/' + w + '?text=' + encodeURIComponent(msgWa(f)) + '">' + (f.estado === 'Inscrito' ? 'Recordar por WhatsApp' : 'Enviar WhatsApp') + '</a>' : '') +
+          (w && f.estado !== 'Completado' && !x.soloLectura ? '<a class="btn sm wa" target="_blank" rel="noopener" href="https://wa.me/' + w + '?text=' + encodeURIComponent(msgWa(f)) + '">' + (f.estado === 'Inscrito' ? 'Recordar por WhatsApp' : 'Enviar WhatsApp') + '</a>' : '') +
           arch.map(function (a) { return '<button class="btn sm" data-pdf="' + k + '|' + a.modulo + '">📄 ' + (f.origen === 'otra' ? 'Certificado ' + (a.modulo + 1) : mods.length > 1 ? 'Módulo ' + (a.modulo + 1) : 'Certificado') + '</button>'; }).join('') + '</div></div>';
       }).join('') : '<p class="hint">No hay personas con estos filtros.</p>';
       $('#hL').querySelectorAll('[data-ins]').forEach(function (b) { b.onclick = function () { inscribir([filas[+b.dataset.ins].id], b); }; });
@@ -1603,30 +1588,11 @@ function vAchs() {
     if ($('#hCsv')) $('#hCsv').onclick = function () {
       var pend = filas.filter(function (f) { return f.estado === 'Pendiente'; });
       if (!pend.length) { toast('No hay personas por inscribir.'); return; }
-      /* Formato de la plantilla de inscripción masiva de ACHS Virtual (Capacitaciones e-learning > Inscribir curso). No cambiar encabezados. */
-      var CAB = ['Tipo de Documento (Desplegable)', 'Numero de Documento (Sin puntos ni espacios)', 'Nombres', 'Apellidos (paterno y materno)',
-        'Email (individual por participante no incluir caracteres especiales o espacios)',
-        'Fecha de inicio (DEBES INGRESAR LA FECHA SOLO EN ESTE FORMATO AAAA-MM-DD)',
-        'Fecha de fin  (DEBES INGRESAR LA FECHA SOLO EN ESTE FORMATO AAAA-MM-DD Y NO DEBE SER MAYOR A 240 DIAS QUE LA FECHA DE INICIO)',
-        'Rut Empresa (OBLIGATORIO sin puntos ni espacios)', 'Nivel'];
-      var iso = function (d) { var x = fmtFecha(d); return /^\d{4}/.test(x) ? x : x.slice(6) + '-' + x.slice(3, 5) + '-' + x.slice(0, 2); };
-      var hoy = new Date(), fin = new Date(hoy.getTime() + Math.min(240, +x.cfg.plazo || 30) * 864e5);
-      var limpio = function (v) { return String(v == null ? '' : v).replace(/[;"\r\n]/g, ' ').replace(/\s+/g, ' ').trim(); };
-      var ok = [], sinRut = [], sinCorreo = [];
-      pend.forEach(function (f) {
-        var rutEmp = RUT_EMPRESA_ACHS[f.marca];
-        if (!rutEmp) { sinRut.push(f); return; }
-        var correo = String(f.correo || '').replace(/\s/g, '');
-        if (!correo) sinCorreo.push(f);
-        ok.push(['RUT', String(f.rut || '').replace(/[.\s]/g, '').toUpperCase(), limpio(f.nombres), limpio([f.paterno, f.materno].filter(Boolean).join(' ')),
-          correo, iso(hoy), iso(fin), rutEmp, 'Student']);
-      });
-      if (!ok.length) { toast('Ninguna persona por inscribir tiene RUT de empresa configurado para ACHS.'); return; }
-      descargar('Inscripcion ACHS DS44 ' + iso(hoy) + '.csv', new Blob([[CAB.join(';')].concat(ok.map(function (r) { return r.map(limpio).join(';'); })).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
-      var avisos = [];
-      if (sinCorreo.length) avisos.push(sinCorreo.length + ' sin correo (ACHS lo exige): ' + sinCorreo.map(function (f) { return f.nombres + ' ' + f.paterno; }).join(', '));
-      if (sinRut.length) avisos.push(sinRut.length + ' no incluida(s) porque su razón social aún no tiene RUT para ACHS');
-      if (avisos.length) alert('CSV descargado con ' + ok.length + ' persona(s).\n\nOjo:\n- ' + avisos.join('\n- ')); else toast('CSV descargado con ' + ok.length + ' persona(s)');
+      var cel = function (v) { v = String(v == null ? '' : v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+      var filasCsv = [['RUT', 'Nombres', 'Apellido paterno', 'Apellido materno', 'Correo', 'Teléfono', 'Razón social', 'Instalación']].concat(pend.map(function (f) {
+        return [String(f.rut).replace(/\./g, ''), f.nombres, f.paterno, f.materno, f.correo, String(f.telefono).replace(/\s/g, ''), f.empresa, f.instalacion];
+      }));
+      descargar('Inscripcion ACHS DS44 por inscribir ' + fmtFecha(new Date()) + '.csv', new Blob(['﻿' + filasCsv.map(function (r) { return r.map(cel).join(';'); }).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
     };
     if ($('#hTodos')) $('#hTodos').onclick = function () {
       var pend = filas.filter(function (f) { return f.estado === 'Pendiente'; });
