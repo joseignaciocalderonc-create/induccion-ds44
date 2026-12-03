@@ -214,6 +214,8 @@ function fmtDuracion(min, t) {
 
 /** links: [{id, creado, supervisor, trabajador, correo, empresa, instalacion, apr, marca}]
     resultados: [{id, link_id, fecha, nombre, rut, cargo, pct, aprobado, apr, duracion, ...}] */
+/** Quién envió el link: nombre y rol (Supervisor, Encargado de Centro o Experto en prevención de riesgos). */
+function creadorTxt(n, rol) { return (n || '') + (n && rol ? ' (' + rol + ')' : ''); }
 function calcularCumplimiento(links, resultados) {
   var porLink = {};
   resultados.forEach(function (r) { (porLink[r.link_id] = porLink[r.link_id] || []).push(r); });
@@ -221,9 +223,9 @@ function calcularCumplimiento(links, resultados) {
     var rs = (porLink[l.id] || []).slice().sort(function (a, b) { return new Date(b.fecha) - new Date(a.fecha); });
     var ap = rs.filter(function (r) { return r.aprobado; })[0];
     var r = ap || rs[0];
-    if (r) { r.marca = r.marca || l.marca; r.apr = r.apr || l.apr || ''; }
+    if (r) { r.marca = r.marca || l.marca; r.apr = r.apr || l.apr || ''; r.creadorRol = r.creadorRol || l.creadorRol || ''; }
     return {
-      linkId: l.id, empresa: l.empresa, instalacion: l.instalacion, supervisor: l.supervisor || '', apr: (r && r.apr) || l.apr || '',
+      linkId: l.id, empresa: l.empresa, instalacion: l.instalacion, supervisor: l.supervisor || '', creadorRol: (r && r.creadorRol) || l.creadorRol || '', apr: (r && r.apr) || l.apr || '',
       marca: l.marca || '', nombre: (r && r.nombre) || l.trabajador || '(sin nombre)', rut: (r && r.rut) || '', cargo: (r && r.cargo) || '',
       correo: (r && r.correo) || l.correo || '', enviado: l.creado, fecha: r ? r.fecha : null, pct: r ? r.pct : null,
       duracion: r ? r.duracion : null, intentos: rs.length, estado: ap ? 'Aprobado' : rs.length ? 'Reprobado' : 'Pendiente', resultado: ap || r || null
@@ -300,11 +302,11 @@ function informePDF(jsPDF, autoTable, c, opciones) {
   if (y > 175) { doc.addPage(); y = 16; }
   doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(TINTA[0], TINTA[1], TINTA[2]); doc.text('Detalle por persona trabajadora', 14, y);
   autoTable(doc, Object.assign({ startY: y + 3,
-    head: [['Persona trabajadora', 'RUT', 'Razón social', 'Instalación', 'Fecha', 'Hora', 'Supervisor a cargo', 'APR a cargo', 'Resultado', '%', 'Tiempo']],
-    body: c.personas.map(function (p) { return [p.nombre, p.rut, p.empresa, p.instalacion, fmtFecha(p.fecha), fmtHora(p.fecha), p.supervisor, p.apr, p.estado, p.pct == null ? '' : p.pct + '%', p.fecha ? fmtDuracion(p.duracion, opciones.tiempo) : '']; }),
-    columnStyles: { 9: { halign: 'right' } },
+    head: [['Persona trabajadora', 'RUT', 'Razón social', 'Instalación', 'Fecha', 'Hora', 'Link enviado por', 'Resultado', '%', 'Tiempo']],
+    body: c.personas.map(function (p) { return [p.nombre, p.rut, p.empresa, p.instalacion, fmtFecha(p.fecha), fmtHora(p.fecha), creadorTxt(p.supervisor, p.creadorRol), p.estado, p.pct == null ? '' : p.pct + '%', p.fecha ? fmtDuracion(p.duracion, opciones.tiempo) : '']; }),
+    columnStyles: { 8: { halign: 'right' } },
     didParseCell: function (d) {
-      if (d.section === 'body' && d.column.index === 8) {
+      if (d.section === 'body' && d.column.index === 7) {
         d.cell.styles.fontStyle = 'bold';
         d.cell.styles.textColor = d.cell.raw === 'Aprobado' ? [29, 122, 70] : d.cell.raw === 'Reprobado' ? [179, 38, 30] : [150, 110, 20];
       }
@@ -322,8 +324,8 @@ function informeExcel(XLSX, c, tiempo) {
     ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: filas.length - 1, c: filas[0].length - 1 } }) };
     XLSX.utils.book_append_sheet(wb, ws, nombre);
   }
-  hoja('Detalle', [['Persona trabajadora', 'RUT', 'Cargo', 'Razón social', 'Instalación', 'Fecha de inducción', 'Hora de inducción', 'Supervisor a cargo', 'APR a cargo (Experto en prevención de riesgos)', 'Resultado', 'Porcentaje', 'Tiempo de inducción']]
-    .concat(c.personas.map(function (p) { return [p.nombre, p.rut, p.cargo, p.empresa, p.instalacion, fmtFecha(p.fecha), fmtHora(p.fecha), p.supervisor, p.apr, p.estado, p.pct == null ? '' : p.pct + '%', p.fecha ? fmtDuracion(p.duracion, tiempo) : '']; })),
+  hoja('Detalle', [['Persona trabajadora', 'RUT', 'Cargo', 'Razón social', 'Instalación', 'Fecha de inducción', 'Hora de inducción', 'Link enviado por', 'Rol de quien envió el link', 'Resultado', 'Porcentaje', 'Tiempo de inducción']]
+    .concat(c.personas.map(function (p) { return [p.nombre, p.rut, p.cargo, p.empresa, p.instalacion, fmtFecha(p.fecha), fmtHora(p.fecha), p.supervisor, p.creadorRol, p.estado, p.pct == null ? '' : p.pct + '%', p.fecha ? fmtDuracion(p.duracion, tiempo) : '']; })),
     [30, 14, 24, 32, 26, 16, 15, 24, 30, 12, 11, 18]);
   hoja('Por razón social', [['Razón social', 'Enviadas', 'Aprobadas', 'Reprobadas', 'Pendientes', 'Cumplimiento %']]
     .concat(c.porEmpresa.map(function (x) { return [x.empresa, x.enviados, x.aprobados, x.reprobados, x.pendientes, x.cumplimiento]; })), [34, 10, 10, 11, 11, 15]);
@@ -374,7 +376,7 @@ function certificadoPDF(jsPDF, r, opciones) {
   };
   seccion('Persona trabajadora', [['Nombre', r.nombre], ['RUT', r.rut], ['Cargo', r.cargo]]);
   seccion('Datos de la inducción', [['Razón social', r.empresa], ['Instalación', r.instalacion], ['Fecha', fmtFecha(r.fecha)], ['Hora', fmtHora(r.fecha)],
-    ['Tiempo de inducción', fmtDuracion(r.duracion, opciones.tiempo) || '—'], ['Supervisor a cargo', r.supervisor], ['APR a cargo', r.apr]]);
+    ['Tiempo de inducción', fmtDuracion(r.duracion, opciones.tiempo) || '—'], ['Link enviado por', creadorTxt(r.supervisor, r.creadorRol)]]);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(TINTA[0], TINTA[1], TINTA[2]);
   var dec = doc.splitTextToSize(ok
     ? 'Se certifica que la persona trabajadora individualizada recibió la información de los riesgos laborales (artículo 15 del D.S. N°44) y aprobó la evaluación de toma de conocimiento.'
@@ -755,7 +757,7 @@ function vCumplimiento() {
       $('#tPer').innerHTML = c.personas.length ? c.personas.slice(0, 300).map(function (p, k) {
         return '<div class="it"><div class="top"><b>' + esc(p.nombre) + '</b><span>' + (p.estado !== 'Aprobado' && linkDe(p).vence && linkDe(p).vence < Date.now() ? '<span class="tag Reprobado" style="margin-right:6px">Link vencido</span>' : '') + '<span class="tag ' + p.estado + '">' + p.estado + (p.pct != null ? ' ' + p.pct + '%' : '') + '</span></span></div>' +
           '<div class="meta">' + (p.rut || linkDe(p).rut ? 'RUT ' + esc(p.rut || linkDe(p).rut) + ' · ' : '') + (p.cargo ? esc(p.cargo) + ' · ' : '') + esc(p.empresa) + ' · ' + esc(p.instalacion) + '</div>' +
-          '<div class="meta">' + (p.fecha ? 'Inducción ' + esc(fmtFecha(p.fecha, true)) + (fmtDuracion(p.duracion, d.tiempo) ? ' · ' + esc(fmtDuracion(p.duracion, d.tiempo)) : '') : 'Enviada ' + esc(fmtFecha(p.enviado)) + ' · sin rendir') + ' · Supervisor: ' + esc(p.supervisor) + (p.apr ? ' · APR: ' + esc(p.apr) : '') + (p.intentos > 1 ? ' · ' + p.intentos + ' intentos' : '') + '</div>' +
+          '<div class="meta">' + (p.fecha ? 'Inducción ' + esc(fmtFecha(p.fecha, true)) + (fmtDuracion(p.duracion, d.tiempo) ? ' · ' + esc(fmtDuracion(p.duracion, d.tiempo)) : '') : 'Pendiente desde el ' + esc(fmtFecha(p.enviado))) + ' · Link enviado por: ' + esc(creadorTxt(p.supervisor, p.creadorRol)) + (p.intentos > 1 ? ' · ' + p.intentos + ' intentos' : '') + '</div>' +
           '<div class="row" style="margin-top:8px">' + (p.resultado ? '<button class="btn sm" data-cert="' + k + '">Certificado PDF</button>' : '') +
           (p.estado !== 'Aprobado' ? '<button class="btn sm" data-re="' + k + '">Reenviar link</button>' : '') +
           (yo.admin ? '<button class="btn sm peligro" data-borrar="' + k + '">Eliminar</button>' : '') + '</div></div>';
@@ -869,7 +871,7 @@ function vEquipo() {
     var aprHtml = function (u) {
       var asig = u.instalaciones || [];
       return '<details style="margin-top:8px"><summary>Razones sociales e instalaciones a cargo: ' + (asig.length ? asig.length + ' instalación(es)' : 'ninguna asignada') + '</summary>' +
-        '<p class="hint" style="margin:4px 0">El experto ve todas las razones sociales. Aquí marcas de qué instalaciones es el APR a cargo: aparece en sus certificados y recibe el certificado de esas personas.</p>' +
+        '<p class="hint" style="margin:4px 0">El experto ve todas las razones sociales. Aquí marcas de qué instalaciones es el APR a cargo: recibe por correo el certificado de esas personas.</p>' +
         emps.filter(function (e) { return e.instalaciones.length; }).map(function (e) {
           return '<div class="rsgrupo"><label class="chk" style="font-weight:600"><input type="checkbox" data-rs> ' + esc(e.nombre) + '</label><div class="instchk" style="padding-left:30px">' +
             e.instalaciones.map(function (i) { return '<label class="chk"><input type="checkbox" data-ins value="' + esc(i.id) + '"' + (asig.indexOf(i.id) >= 0 ? ' checked' : '') + '> ' + esc(i.nombre) + '</label>'; }).join('') + '</div></div>';
