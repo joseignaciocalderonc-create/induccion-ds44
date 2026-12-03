@@ -133,6 +133,33 @@ ol.pasos li::before{content:counter(p);position:absolute;left:0;top:7px;width:28
 .compromiso{margin-top:18px;padding:14px;border-radius:10px;background:#fff4d6;border:1px solid #f0d58c}
 .modal{position:fixed;inset:0;z-index:60;background:rgba(15,20,30,.5);display:flex;align-items:center;justify-content:center;padding:16px}
 .modal .card{max-height:90vh;overflow:auto;width:100%}
+.achs{margin-top:24px;padding:clamp(16px,4vw,24px);border:1.5px solid var(--acc);border-radius:var(--r);background:#fff}
+.legal{background:#eef2fb;border:1px solid #c9d3ea;border-radius:10px;padding:12px 14px;font-size:14.5px;margin-top:6px}.legal p{margin:0 0 8px}
+.curso{font:700 16px/1.35 var(--f-tit);color:var(--acc);background:var(--acc-soft);border-radius:10px;padding:12px 14px}
+ol.mods{margin:6px 0 0;padding-left:22px;font-size:14px}ol.mods li{margin:3px 0}
+.paso-achs{display:flex;gap:14px;padding:18px 0 0;border-top:1px solid var(--line);margin-top:16px}
+.paso-n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font:700 15px/34px var(--f-tit);text-align:center}
+.paso-achs.listo .paso-n{background:var(--ok);color:#fff}
+.paso-c{flex:1;min-width:0}.paso-c h4{font:700 15.5px/1.3 var(--f-tit);margin:5px 0 8px;color:var(--ink)}.paso-c p{margin:0 0 8px}
+ul.lista{margin:0;padding-left:20px}ul.lista li{margin:4px 0}
+ol.ruta{margin:0;padding-left:20px}ol.ruta li{margin:3px 0}
+.ok-box{background:var(--ok-bg);color:var(--ok);border:1px solid #b9dcc6;border-radius:10px;padding:12px 14px}
+.subida{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.subida input[type=file]{width:auto;max-width:100%;min-height:0;padding:8px;font-size:14px}
+.achs{font-size:16px}
+.btn.grande{min-height:54px;font-size:16px;padding:14px 18px;white-space:normal;text-align:center}
+.grande-txt{font-size:16.5px}.grande-num{font-size:22px;font-weight:800;font-family:var(--f-tit)}
+.nota-ext{font-size:13px;color:var(--mute);margin:8px 0 0}
+.plazo{margin:12px 0 4px;padding:14px 16px;border-radius:var(--r);background:#eef2fb;border:2px solid #9fb0d8;font-size:16px;line-height:1.45}
+.plazo.urgente{background:#fff4d6;border-color:#e0a100}.plazo.vencido{background:var(--bad-bg);border-color:#e7a29c;color:#7a1a14}
+.guardar{margin-top:14px;padding:12px 14px;border:1px dashed var(--line2);border-radius:10px;background:#fafbfc}
+.casos{display:grid;gap:10px;margin-top:10px}
+.caso{display:flex;gap:12px;align-items:flex-start;text-align:left;font:inherit;font-size:15.5px;line-height:1.4;padding:14px;border:2px solid var(--line2);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer;min-height:64px}
+.caso.on{border-color:var(--acc);background:var(--acc-soft)}.caso-ico{font-size:26px;line-height:1}
+.aviso-sm{background:#fff4d6;border-radius:8px;padding:8px 10px;font-size:14.5px}
+.btn.archivo{cursor:pointer;min-height:46px}.btn.archivo.elegido{border-color:var(--ok);color:var(--ok);background:var(--ok-bg)}
+.ayuda{margin-top:20px;padding:14px;border-radius:10px;background:#f3f5f9}
+.curso .cod{display:block;font:600 13.5px var(--f-txt);color:var(--mute);margin-top:4px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .chip{font:600 13px var(--f-txt);min-height:36px;padding:6px 14px;border-radius:99px;border:1px solid var(--line2);background:#fff;color:#384152;cursor:pointer}
 .chip.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
@@ -499,6 +526,7 @@ addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); insta
 
 /* ================= ARRANQUE ================= */
 var CODIGO = (new URLSearchParams(location.search).get('i') || '').replace(/[^a-f0-9]/gi, '');
+if (CODIGO) LS.set('ind44_cod', CODIGO);
 if (CODIGO) iniciarTrabajador();
 else if (token) entrar();
 else vAcceso('ingresar');
@@ -514,7 +542,9 @@ function vAcceso(vista, aviso) {
   $('#nav').hidden = true; $('#who').textContent = '';
   aplicarMarca(MARCA_GRUPO);
   if (vista === 'ingresar') {
-    app.innerHTML = '<div class="card narrow"><div class="login-logo">' + imgMarca(MARCA_GRUPO) + '</div><h2 style="text-align:center">Inducción D.S. N°44</h2><p class="sub" style="text-align:center">Acceso para expertos en prevención de riesgos y supervisores.</p>' +
+    var miCod = LS.get('ind44_cod');
+    app.innerHTML = (miCod ? '<div class="card narrow" style="text-align:center"><p style="margin:0 0 10px"><b>¿Eres persona trabajadora?</b></p><a class="btn pri full grande" href="?i=' + esc(miCod) + '">Continuar mi inducción y capacitación</a></div>' : '') +
+      '<div class="card narrow"><div class="login-logo">' + imgMarca(MARCA_GRUPO) + '</div><h2 style="text-align:center">Inducción D.S. N°44</h2><p class="sub" style="text-align:center">Acceso para expertos en prevención de riesgos y supervisores.</p>' +
       '<label for="aC">Correo</label><input id="aC" type="email" autocomplete="email">' +
       '<label for="aP">Contraseña</label><input id="aP" type="password" autocomplete="current-password">' +
       '<div class="err" id="aE">' + esc(aviso || '') + '</div>' +
@@ -608,10 +638,10 @@ function esExperto() { return yo && yo.rol === 'experto'; }
 function panel() {
   $('#who').innerHTML = '<b>' + esc(yo.nombre) + '</b>' + (yo.admin ? 'Administrador' : esExperto() ? 'Experto en prevención' : (yo.tipo || 'Supervisor') + (yo.empresa ? ' · ' + esc(yo.empresa) : ''));
   var tabs = yo.admin
-    ? [['enviar', 'Enviar inducción'], ['cumplimiento', 'Cumplimiento'], ['equipo', 'Equipo'], ['config', 'Configuración'], ['cuenta', 'Cuenta']]
+    ? [['enviar', 'Enviar inducción'], ['cumplimiento', 'Cumplimiento'], ['achs', 'Capacitación ACHS'], ['equipo', 'Equipo'], ['config', 'Configuración'], ['cuenta', 'Cuenta']]
     : esExperto()
-      ? [['enviar', 'Enviar inducción'], ['cumplimiento', 'Cumplimiento'], ['cuenta', 'Cuenta']]
-      : [['enviar', 'Enviar inducción'], ['cumplimiento', 'Inducciones'], ['cuenta', 'Cuenta']];
+      ? [['enviar', 'Enviar inducción'], ['cumplimiento', 'Cumplimiento'], ['achs', 'Capacitación ACHS'], ['cuenta', 'Cuenta']]
+      : [['enviar', 'Enviar inducción'], ['cumplimiento', 'Inducciones'], ['achs', 'Capacitación ACHS'], ['cuenta', 'Cuenta']];
   var nav = $('#nav'); nav.hidden = false;
   nav.innerHTML = tabs.map(function (t) { return '<button data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('');
   nav.querySelectorAll('button').forEach(function (b) { b.onclick = function () { ir(b.dataset.t); }; });
@@ -620,7 +650,7 @@ function panel() {
 function ir(t) {
   tab = t;
   document.querySelectorAll('#nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); });
-  ({ enviar: vEnviar, cumplimiento: vCumplimiento, equipo: vEquipo, config: vConfig, cuenta: vCuenta })[t]();
+  ({ enviar: vEnviar, cumplimiento: vCumplimiento, achs: vAchs, equipo: vEquipo, config: vConfig, cuenta: vCuenta })[t]();
   scrollTo(0, 0);
 }
 function cargando(t) { app.innerHTML = '<p class="loading">' + esc(t || 'Cargando…') + '</p>'; }
@@ -947,6 +977,18 @@ function vConfig() {
       '<label for="fPas">Pasos (uno por línea; una línea que empieza con # es un subtítulo)</label><textarea id="fPas" style="min-height:220px">' + esc((x.final.pasos || []).join('\n')) + '</textarea>' +
       '<label for="fDoc">Guías en PDF (una por línea: Nombre | link)</label><textarea id="fDoc" style="min-height:90px" placeholder="Guía BUK paso 1 | guia-buk-1.pdf">' + esc((x.final.docs || []).map(function (d) { return d.t + ' | ' + d.u; }).join('\n')) + '</textarea>' +
       '<p class="hint">Para el link de cada PDF: súbelo a GitHub junto a los demás archivos y escribe solo su nombre (por ejemplo <b>guia-buk-1.pdf</b>), o pega un link de Google Drive compartido como "Cualquier persona con el enlace".</p>' +
+      '<h3>Capacitación obligatoria ACHS (8 horas)</h3><p class="hint">Se muestra a la persona trabajadora <b>después del paso de BUK</b>, cuando aprueba. Con el mismo link puede volver más tarde a subir su certificado.</p>' +
+      '<label class="chk"><input type="checkbox" id="hAct"' + (x.achs.activo !== false ? ' checked' : '') + '> Mostrar la guía de capacitación ACHS</label>' +
+      '<div class="grid"><div><label for="hPl">Plazo para hacer el curso y enviar el certificado (días corridos desde la inscripción)</label><input id="hPl" type="number" min="1" max="120" value="' + esc(x.achs.plazo || 30) + '"></div></div>' +
+      '<label class="chk"><input type="checkbox" id="hRec"' + (x.achs.recordatorios !== false ? ' checked' : '') + '> Enviar recordatorios automáticos por correo (días 7, 14 y 21, y los últimos días antes de vencer; al vencer se avisa al supervisor y al APR)</label>' +
+      '<div class="grid"><div><label for="hCur">Nombre exacto del curso</label><input id="hCur" value="' + esc(x.achs.curso) + '"></div>' +
+      '<div><label for="hCod">Identificador del curso en ACHS</label><input id="hCod" value="' + esc(x.achs.codigo || '') + '"></div></div>' +
+      '<label for="hCon">Contenido del curso (uno por línea; solo informativo)</label><textarea id="hCon" style="min-height:110px">' + esc((x.achs.contenido || []).join('\n')) + '</textarea>' +
+      '<label for="hMod">Módulos (uno por línea; cada uno con su certificado PDF). Déjalo vacío si el curso entrega un solo certificado.</label><textarea id="hMod" style="min-height:110px">' + esc((x.achs.modulos || []).join('\n')) + '</textarea>' +
+      '<div class="grid"><div><label for="hUc">Link para crear / activar la cuenta ACHS</label><input id="hUc" type="url" value="' + esc(x.achs.urlCuenta) + '"></div>' +
+      '<div><label for="hUa">Link de ACHS Capacita (para hacer el curso)</label><input id="hUa" type="url" value="' + esc(x.achs.urlCapacita) + '"></div>' +
+      '<div><label for="hV1">Video tutorial: crear / activar cuenta (YouTube)</label><input id="hV1" type="url" value="' + esc(x.achs.video1) + '" placeholder="https://youtu.be/…"></div>' +
+      '<div><label for="hV2">Video tutorial: realizar el curso (YouTube)</label><input id="hV2" type="url" value="' + esc(x.achs.video2) + '" placeholder="https://youtu.be/…"></div></div>' +
       '<h3>Preguntas de la prueba</h3><p class="hint">Primera línea: la pregunta. Debajo, una alternativa por línea; marca la correcta con <b>*</b> al inicio. Línea en blanco entre preguntas.</p>' +
       '<textarea id="cPre" style="min-height:320px">' + esc(x.preguntas.map(function (q) { return [q.p].concat(q.o.map(function (o, j) { return (j === q.c ? '*' : '') + o; })).join('\n'); }).join('\n\n')) + '</textarea>' +
       '<h3>Aprobación, tiempo de inducción e informes</h3><div class="grid">' +
@@ -1060,10 +1102,14 @@ function vConfig() {
       if (!err && fVid && !ytId(fVid) && !/^[\w.\-\/]+\.mp4$/i.test(fVid)) err = 'El video del paso final debe ser un link de YouTube o el nombre de un archivo .mp4.';
       var docs = $('#fDoc').value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean).map(function (l) { var k = l.lastIndexOf('|'); return k < 0 ? { t: l.replace(/^.*\//, ''), u: l } : { t: l.slice(0, k).trim(), u: l.slice(k + 1).trim() }; });
       if (!err && docs.some(function (d) { return !/^(https:\/\/|[\w.\-\/]+\.pdf$)/i.test(d.u); })) err = 'Revisa las guías PDF: cada línea debe ser "Nombre | link" con un link https:// o el nombre del archivo .pdf.';
+      ['#hV1', '#hV2'].forEach(function (k) { if (!err && $(k).value.trim() && !ytId($(k).value)) err = 'Los videos de la capacitación ACHS deben ser links de YouTube.'; });
+      ['#hUc', '#hUa'].forEach(function (k) { if (!err && !/^https:\/\//.test($(k).value.trim())) err = 'Los links de ACHS deben empezar con https://'; });
       if (err) { $('#cE').textContent = err; return; }
       $('#cE').textContent = '';
       var b = this; busy(b, true, 'Guardando…');
       api('guardarConfig', { config: { empresas: empresasG, videos: videos, preguntas: preguntas, minimo: +$('#cMin').value || 78, tiempo_modo: $('#cTm').value, tiempo_fijo: +$('#cTf').value || 60, vigencia_link: +$('#cVg').value || 30,
+        achs: { codigo: $('#hCod').value.trim(), contenido: $('#hCon').value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean), activo: $('#hAct').checked, plazo: +$('#hPl').value || 30, recordatorios: $('#hRec').checked, curso: $('#hCur').value.trim(), modulos: $('#hMod').value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean),
+          urlCuenta: $('#hUc').value.trim(), urlCapacita: $('#hUa').value.trim(), video1: $('#hV1').value.trim(), video2: $('#hV2').value.trim() },
         final: { activo: $('#fAct').checked, titulo: $('#fTit').value.trim(), texto: $('#fTxt').value.trim(), video: fVid, pasos: $('#fPas').value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean), docs: docs },
         correos_resumen: $('#cRes').value.trim(), resumen_dia: +$('#cRd').value, resumen_hora: +$('#cRh').value } })
         .then(function () { return api('yo'); })
@@ -1098,7 +1144,7 @@ function iniciarTrabajador(prueba) {
     ind = r;
     if (!ind) { app.innerHTML = '<div class="card narrow"><h2>Link no válido</h2><p>Este link no existe o ya no está activo. Pide uno nuevo a tu supervisor.</p></div>'; return; }
     if (ind.vencido) { aplicarMarca(ind.marca); app.innerHTML = '<div class="card narrow"><div class="cabtrab">' + imgMarca(ind.marca) + '</div><h2>Link vencido</h2><p>Este link de inducción de ' + esc(ind.empresa) + ' ya venció porque no se usó a tiempo.</p><p class="hint">Pide a tu supervisor que te lo renueve; puedes seguir usando este mismo link una vez renovado.</p></div>'; return; }
-    if (ind.caducado) { aplicarMarca(ind.marca); app.innerHTML = '<div class="card narrow"><div class="cabtrab">' + imgMarca(ind.marca) + '</div><h2>Inducción ya aprobada</h2><p>Esta inducción de ' + esc(ind.empresa) + ' ya fue aprobada, por lo que el link está caducado y no se puede volver a usar.</p><p class="hint">Si necesitas realizarla de nuevo, pide un link nuevo a tu supervisor.</p></div>'; return; }
+    if (ind.caducado) { vAprobado(); return; }
     aplicarMarca(ind.marca); tw.inicio = Date.now();
     tw.d = prueba ? { nombre: 'Persona de prueba', rut: '11.111.111-1', cargo: (ind.cargos || [])[0] || 'Cargo de prueba', correo: '', telefono: '' }
                   : { nombre: ind.trabajador || '', rut: ind.rut || '', correo: ind.correo || '', telefono: ind.telefono || '' };
@@ -1106,6 +1152,20 @@ function iniciarTrabajador(prueba) {
     tw.resp = ind.preguntas.map(function () { return null; });
     pasoT();
   }).catch(function (e) { app.innerHTML = '<div class="card narrow"><h2>No se pudo cargar</h2><p>' + esc(errMsg(e)) + '</p></div>'; });
+}
+/* Link de una inducción ya aprobada: ya no se puede rendir, pero sí continuar con BUK y la capacitación ACHS. */
+function vAprobado() {
+  aplicarMarca(ind.marca); tw = { step: 3, d: { nombre: ind.trabajador, correo: ind.correo, telefono: ind.telefono, rut: ind.rut }, prog: [], resp: [], res: null };
+  var buk = ind.final && ind.final.activo !== false;
+  var bukHtml = buk ? pasoFinal(ind.final) : '';
+  var k = bukHtml.indexOf('<div class="compromiso">'); if (k > 0) bukHtml = bukHtml.slice(0, k) + '</div>';
+  k = bukHtml.indexOf('<div class="final">'); if (k > 0) bukHtml = bukHtml.slice(k);
+  app.innerHTML = '<div class="card"><div class="cabtrab">' + imgMarca(ind.marca) + '</div><h2>✓ Tu inducción está aprobada</h2>' +
+    '<p class="sub">' + esc(ind.empresa) + (ind.instalacion ? ' · ' + esc(ind.instalacion) : '') + '. La prueba ya no se puede volver a rendir con este link.</p>' +
+    (buk ? '<div class="alerta"><span class="alerta-ico">⚠️</span><div><b>¿Ya firmaste tu documento en BUK?</b> Si no lo has hecho, revisa tu correo: te llegó el mensaje "Necesitamos tu firma para un documento".</div></div>' +
+      '<details style="margin-top:10px"><summary>Ver otra vez cómo firmar en BUK</summary>' + bukHtml + '</details>' : '') +
+    moduloAchs(ind.achs) + (ind.achs ? '' : '<p class="hint" style="margin-top:14px">Si necesitas realizar la inducción de nuevo, pide un link nuevo a tu supervisor.</p>') + '</div>';
+  pintarAchs();
 }
 function salirPrueba() { pararPlayer(); aplicarMarca(yo && yo.rol === 'supervisor' ? marcaActual : MARCA_GRUPO); entrar(); }
 function pasoT() {
@@ -1243,13 +1303,14 @@ function tRes() {
     (tw.prueba ? '<p><b>Modo prueba:</b> este resultado no se guardó ni se enviaron correos.</p><div class="row"><button class="btn" id="tCert">Ver certificado de ejemplo</button><button class="btn pri" id="tSalir">Volver al panel</button></div>'
                : '<p>' + (r.aprobado ? 'Tu resultado y tu certificado quedaron registrados y fueron enviados a tu supervisor y al experto en prevención de riesgos. Este link ya no se puede volver a usar.' : 'Vuelve a ver los videos y rinde la prueba otra vez.') + '</p>') +
     (r.aprobado ? '' : '<div class="row"><button class="btn pri full" id="tR">Volver a intentarlo</button></div>') +
-    (r.aprobado ? pasoFinal(ind.final) + (tw.prueba ? '' : '<div class="row" style="margin-top:18px"><button class="btn pri full" id="tFin">Terminar y salir</button></div>') : '') +
+    (r.aprobado ? pasoFinal(ind.final) + moduloAchs(ind.achs) + (tw.prueba ? '' : '<div class="row" style="margin-top:18px"><button class="btn pri full" id="tFin">Terminar y salir</button></div>') : '') +
     (r.detalle && r.detalle.length ? '<h3 style="margin-top:26px">Revisa tus respuestas</h3><div class="list">' + r.detalle.map(function (d, i) {
       return '<div class="it fb ' + (d.ok ? 'bien' : 'mal') + '"><p style="font-weight:600;margin-bottom:6px">' + (d.ok ? '✓ ' : '✗ ') + (i + 1) + '. ' + esc(d.p) + '</p>' +
         (d.ok ? '<p class="okm" style="margin:0">Correcto: ' + esc(d.correcta) + '</p>'
               : '<p style="margin:0 0 4px;color:var(--bad)">Tu respuesta: ' + esc(d.elegida) + '</p><p class="okm" style="margin:0">Respuesta correcta: ' + esc(d.correcta) + '</p>') + '</div>';
     }).join('') + '</div>' : '');
   if (tw.prueba) { $('#tSalir').onclick = salirPrueba; $('#tCert').onclick = function () { certificado(r.resultado, this); }; }
+  pintarAchs();
   if ($('#tFin')) $('#tFin').onclick = function () {
     var f = ind.final, conBuk = !!$('#tBuk');
     if (conBuk && !$('#tBuk').checked) { $('#tBukE').textContent = 'Antes de salir, marca que viste cómo firmar tu documento en BUK.'; $('#tBuk').scrollIntoView({ block: 'center' }); return; }
@@ -1263,6 +1324,218 @@ function tRes() {
   };
   if (!r.aprobado) $('#tR').onclick = function () { tw.resp = ind.preguntas.map(function () { return null; }); tw.step = ind.videos.length ? 1 : 2; pasoT(); };
 }
+
+/* ================= CAPACITACIÓN OBLIGATORIA ACHS (persona trabajadora) ================= */
+var achsReg = null, achsCfg = null, achsAyuda = null, achsCaso = '';
+function modsAchs(c, origen) { return origen === 'otra' ? ['Certificado 1', 'Certificado 2 (si tienes más de uno)', 'Certificado 3', 'Certificado 4'] : (c.modulos && c.modulos.length ? c.modulos : [c.curso]); }
+function videoYT(u) { var id = ytId(u || ''); return id ? '<div class="player" style="margin:12px 0"><iframe src="https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1" title="Video tutorial" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>' : ''; }
+function fechaLarga(t) {
+  var d = new Date(t), s = d.toLocaleDateString('es-CL', { timeZone: 'America/Santiago', weekday: 'long', day: 'numeric', month: 'long' });
+  return s.replace(/,/g, '');
+}
+function diasRestan(v) { return Math.ceil((v - Date.now()) / 864e5); }
+function linkPropio() { return appUrl() + '?i=' + CODIGO; }
+function moduloAchs(a) {
+  if (!a || !a.cfg) return '';
+  achsCfg = a.cfg; achsReg = a.registro; achsAyuda = a.ayuda;
+  return '<div class="achs" id="achsBox"></div>';
+}
+/* Botón a un sitio externo: se abre en otra pestaña y la app queda abierta. */
+function botonExterno(url, texto) {
+  return '<a class="btn pri full grande" target="_blank" rel="noopener" href="' + esc(url) + '">' + texto + ' ↗</a>' +
+    '<p class="nota-ext">Se abre en <b>otra pestaña</b>. Esta página queda abierta: para volver, cambia de pestaña o toca el botón del correo que te enviamos.</p>';
+}
+function pintarAchs() {
+  var box = $('#achsBox'); if (!box) return;
+  var c = achsCfg, r = achsReg, prueba = tw.prueba || !CODIGO;
+  var origen = r ? r.origen : achsCaso, mods = modsAchs(c, origen), otra = origen === 'otra', varios = !otra && mods.length > 1;
+  var subidos = r ? r.archivos || [] : [], hecho = function (i) { return subidos.filter(function (x) { return x.modulo === i; })[0]; };
+  var completo = r && r.estado === 'Completado';
+  var paso = function (n, titulo, listo, cuerpo) { return '<div class="paso-achs' + (listo ? ' listo' : '') + '"><div class="paso-n">' + (listo ? '✓' : n) + '</div><div class="paso-c"><h4>' + titulo + '</h4>' + cuerpo + '</div></div>'; };
+  var d = tw.d || {}, partes = String(d.nombre || ind.trabajador || '').trim().split(/\s+/);
+  var ayuda = achsAyuda && achsAyuda.telefono && telWa(achsAyuda.telefono)
+    ? '<a class="btn wa full" target="_blank" rel="noopener" href="https://wa.me/' + telWa(achsAyuda.telefono) + '?text=' + encodeURIComponent('Hola ' + achsAyuda.nombre.split(' ')[0] + ', tengo una duda con mi capacitación ACHS (D.S. N°44).') + '">💬 Pedir ayuda a ' + esc(achsAyuda.nombre) + '</a>' : '';
+
+  // ---- Cabecera: plazo y estado ----
+  var cab = '';
+  if (completo) cab = '<div class="ok-box grande-txt">🎉 <b>¡Listo! Terminaste tu capacitación.</b><br>Recibimos tu certificado y se lo enviamos a tu supervisor. No tienes que hacer nada más.</div>';
+  else if (r && r.vence) {
+    var dr = diasRestan(r.vence);
+    cab = '<div class="plazo' + (dr < 0 ? ' vencido' : dr <= 5 ? ' urgente' : '') + '">📅 ' + (dr < 0 ? '<b>Tu plazo venció el ' + esc(fechaLarga(r.vence)) + '.</b> Termina el curso y envía tu certificado lo antes posible.'
+      : '<b>Tienes hasta el ' + esc(fechaLarga(r.vence)) + '</b> para ' + (otra ? 'enviar tu certificado' : 'hacer el curso y enviar tu certificado') + '.<br><span class="grande-num">' + (dr === 0 ? 'Vence hoy' : 'Quedan ' + dr + ' día' + (dr === 1 ? '' : 's')) + '</span>') + '</div>';
+  } else if (r) cab = '<div class="plazo">⏳ <b>Estamos inscribiéndote en ACHS.</b> Te avisaremos por correo y WhatsApp. Desde ese día tendrás <b>' + c.plazo + ' días</b> para hacer el curso.</div>';
+
+  // ---- Guardar el link para volver ----
+  var guardar = prueba || completo ? '' : '<div class="guardar"><b>🔖 Guarda este link para volver cuando quieras</b><p class="hint" style="margin:4px 0 8px">Lo vas a necesitar para subir tu certificado al terminar el curso.</p><div class="row" style="margin-top:0">' +
+    '<a class="btn sm wa" target="_blank" rel="noopener" href="https://wa.me/' + (telWa(d.telefono || ind.telefono) || '') + '?text=' + encodeURIComponent('Mi link de capacitación ACHS (D.S. N°44): ' + linkPropio()) + '">Enviármelo por WhatsApp</a>' +
+    '<button class="btn sm" id="aCopy">Copiar link</button>' + (instalada() ? '' : '<button class="btn sm" id="aInst">📲 Agregar a mi celular</button>') + '</div></div>';
+
+  // ---- Paso 1: tu caso ----
+  var casos = [['nuevo', '🆕', 'No he hecho el curso', 'Necesito que la empresa me inscriba.'],
+    ['achs', '📝', 'Ya estoy inscrito en ACHS', 'Pero todavía no hago el curso (o no lo termino).'],
+    ['otra', '📄', 'Ya hice el curso', 'Lo hice en otra empresa o mutualidad (ACHS, IST, Mutual de Seguridad o ISL) y tengo el certificado.']];
+  var p1;
+  if (r) p1 = '<div class="ok-box">✓ ' + (origen === 'nuevo' ? '<b>¡Solicitud recibida!</b> Te avisaremos por correo y WhatsApp apenas te inscribamos en ACHS.' : origen === 'achs' ? '<b>Listo.</b> Como ya estás inscrito, sigue con el paso 2.' : '<b>Listo.</b> Sube tu certificado a la brevedad en el último paso.') + '</div>';
+  else p1 = '<p class="grande-txt">Elige la opción que corresponde a tu caso:</p><div class="casos">' + casos.map(function (k) {
+      return '<button class="caso' + (achsCaso === k[0] ? ' on' : '') + '" data-caso="' + k[0] + '"><span class="caso-ico">' + k[1] + '</span><span><b>' + k[2] + '</b><br>' + k[3] + '</span></button>'; }).join('') + '</div>' +
+    (achsCaso ? '<p style="margin:14px 0 4px">Revisa que tus datos estén bien:</p>' +
+      '<div class="grid"><div><label for="aNo">Nombres</label><input id="aNo" autocomplete="given-name" value="' + esc(partes.length > 2 ? partes.slice(0, partes.length - 2).join(' ') : partes[0] || '') + '"></div>' +
+      '<div><label for="aPa">Apellido paterno</label><input id="aPa" autocomplete="family-name" value="' + esc(partes.length > 2 ? partes[partes.length - 2] : partes[1] || '') + '"></div>' +
+      '<div><label for="aMa">Apellido materno</label><input id="aMa" value="' + esc(partes.length > 2 ? partes[partes.length - 1] : '') + '"></div>' +
+      '<div><label>RUT</label><input value="' + esc(ind.rut || d.rut || '') + '" readonly></div>' +
+      '<div><label for="aCo">Correo (ahí te avisamos y te recordamos)</label><input id="aCo" type="email" autocomplete="email" value="' + esc(d.correo || ind.correo || '') + '"></div>' +
+      '<div><label for="aTe">Celular (WhatsApp)</label>' + fonoHtml('aTe', d.telefono || ind.telefono || '') + '</div></div>' +
+      '<div class="err" id="aE1"></div><div class="row"><button class="btn pri full grande" id="aSol"' + (prueba ? ' disabled' : '') + '>' + (achsCaso === 'nuevo' ? 'Solicitar mi inscripción ahora' : 'Confirmar y seguir') + '</button></div>' +
+      (prueba ? '<p class="hint">Modo prueba: este botón está desactivado.</p>' : '') : '');
+
+  // ---- Pasos del curso (no aplican si ya lo hizo en otra parte) ----
+  var pasosCurso = otra ? '' :
+    paso(2, 'Paso 2: Activa tu cuenta ACHS (solo la primera vez)', false,
+      '<p>Si ya tienes clave de ACHS Virtual, salta al paso 3.</p><ul class="lista"><li>Ten tu <b>carnet de identidad</b> a mano: te pedirán el <b>número de documento</b> (o número de serie).</li><li>En ACHS, toca <b>"Crear cuenta"</b>.</li><li>Te llegará un <b>código por correo o mensaje de texto</b> para activar tu clave.</li><li>¿Olvidaste tu clave? Toca <b>"¿Olvidaste tu contraseña?"</b>.</li></ul>' +
+      videoYT(c.video1) + botonExterno(c.urlCuenta, 'Ir a crear o activar mi cuenta ACHS')) +
+    paso(3, 'Paso 3: Haz el curso en ACHS', !!subidos.length,
+      (r && r.estado === 'Pendiente' ? '<p class="aviso-sm">⏳ Espera nuestro aviso de inscripción antes de buscar el curso.</p>' : '') +
+      '<p>Toca el botón de abajo, entra con tu <b>RUT y clave</b> y abre el curso. Si no lo ves, búscalo así:</p><ol class="ruta"><li><b>Capacitaciones y E-learning</b></li><li><b>Mis actividades y cursos</b></li><li><b>' + esc(varios ? 'Cada uno de los ' + mods.length + ' módulos' : c.curso) + '</b>' + (c.codigo ? ' (código ' + esc(c.codigo) + ')' : '') + '</li></ol>' +
+      (!varios ? '<p class="hint">Haz los 4 módulos, la encuesta y la <b>evaluación final</b>.</p>' : '') +
+      (varios ? '<p class="hint">Son ' + mods.length + ' módulos de 2 horas. No necesitas hacerlos todos el mismo día: puedes avanzar de a poco.</p>' : '') +
+      videoYT(c.video2) + botonExterno(c.urlCapacita, 'Ir a ACHS a hacer mi curso')) +
+    paso(4, 'Paso 4: Descarga tu certificado', !!subidos.length,
+      '<p style="margin:0">Cuando apruebes, entra a <b>Historial Académico → Todos los finalizados</b> y descarga el certificado en <b>PDF</b>' + (varios ? '. <b>Descarga uno por cada módulo.</b>' : '.') + '</p>');
+
+  // ---- Último paso: subir el certificado ----
+  var nUlt = otra ? 2 : 5;
+  var pUlt = completo ? '<div class="ok-box">✓ Recibimos ' + (subidos.length > 1 ? 'tus ' + subidos.length + ' certificados' : 'tu certificado') + '. ¡Gracias!</div>'
+    : !r ? '<p class="hint" style="margin:0">Primero completa el paso 1.</p>'
+    : (otra ? '<p><b>Envía tu certificado a la brevedad.</b> Le llegará a tu supervisor. Si tienes más de un certificado, súbelos todos.</p>' : '<p>Elige el archivo PDF de tu certificado' + (varios ? ' de cada módulo. Puedes subirlos de a uno, a medida que los termines.' : '.') + '</p>') +
+      mods.map(function (m, i) { var h = hecho(i);
+        if (otra && i > 0 && !hecho(i - 1) && !h) return '';
+        return '<div class="subida"><div><b>' + (varios ? 'Módulo ' + (i + 1) + ': ' : '') + esc(m) + '</b>' + (h ? '<div class="okm" style="margin:2px 0 0">✓ Recibido el ' + esc(fmtFecha(h.fecha)) + '</div>' : '') + '</div>' +
+          (h ? '' : '<label class="btn archivo"><input type="file" accept=".pdf,application/pdf" data-mod="' + i + '" hidden><span>📎 Elegir PDF</span></label>') + '</div>'; }).join('') +
+      '<label class="chk" style="margin-top:14px"><input type="checkbox" id="aDec"> Declaro haber realizado y aprobado el curso obligatorio DS 44 de 8 horas</label>' +
+      '<div class="err" id="aE5"></div><div class="row"><button class="btn pri full grande" id="aSub"' + (prueba ? ' disabled' : '') + '>Enviar certificado' + (varios ? 's' : '') + '</button></div>';
+
+  box.innerHTML = '<div class="final-cab"><span class="final-ico">🎓</span><h3>Capacitación obligatoria ACHS (8 horas)</h3></div>' + cab +
+    '<div class="legal"><p><b>Importante:</b> esta sección es una guía de apoyo paso a paso creada por la empresa para facilitar tu acceso a ACHS Capacita.</p>' +
+    '<p style="margin:0">De acuerdo con el Decreto Supremo N° 44, realizar y aprobar el curso obligatorio de <b>Formación en Prevención de Riesgos para Personas Trabajadoras (8 horas)</b> es responsabilidad directa de cada trabajador.</p></div>' +
+    (otra ? '' : '<p style="margin:14px 0 6px">El curso que debes hacer es:</p><div class="curso">' + esc(c.curso) + (c.codigo ? '<span class="cod">Código del curso en ACHS: ' + esc(c.codigo) + '</span>' : '') + '</div>' +
+      ((c.contenido || []).length && !varios ? '<p class="hint" style="margin:8px 0 0">Dura 8 horas en total y tiene:</p><ol class="mods">' + c.contenido.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ol><p class="hint" style="margin:4px 0 0">Al aprobar la evaluación final obtienes tu certificado. Puedes avanzar de a poco: no necesitas hacerlo todo el mismo día.</p>' : '') +
+      (varios ? '<p class="hint" style="margin:8px 0 0">Tiene <b>' + mods.length + ' módulos</b> de 2 horas, cada uno con su certificado:</p><ol class="mods">' + mods.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ol>' : '')) +
+    '<p class="hint" style="margin:10px 0 0">⏱️ Desde que quedas inscrito tienes <b>' + c.plazo + ' días corridos</b> para hacer el curso y enviar tu certificado. Te iremos recordando por correo.</p>' +
+    guardar +
+    paso(1, 'Paso 1: Cuéntanos tu caso', !!r, p1) + pasosCurso + paso(nUlt, 'Paso ' + nUlt + ': Sube tu certificado', completo, pUlt) +
+    (ayuda ? '<div class="ayuda"><p style="margin:0 0 8px"><b>¿Tienes dudas o problemas?</b> Escríbele a quien te envió este link:</p>' + ayuda + '</div>' : '');
+
+  // ---- eventos ----
+  fonoActivar($('#aTe'));
+  box.querySelectorAll('[data-caso]').forEach(function (b) { b.onclick = function () { achsCaso = b.dataset.caso; pintarAchs(); var s = $('#aNo'); if (s) s.scrollIntoView({ block: 'center' }); }; });
+  if ($('#aCopy')) $('#aCopy').onclick = function () { copiar(linkPropio()); };
+  if ($('#aInst')) $('#aInst').onclick = instalarApp;
+  box.querySelectorAll('input[data-mod]').forEach(function (inp) { inp.onchange = function () { var s = inp.nextElementSibling; s.textContent = inp.files[0] ? '✓ ' + inp.files[0].name : '📎 Elegir PDF'; inp.parentNode.classList.toggle('elegido', !!inp.files[0]); }; });
+  if ($('#aSol')) $('#aSol').onclick = function () {
+    var b = this; $('#aE1').textContent = '';
+    var datos = { nombres: $('#aNo').value.trim(), paterno: $('#aPa').value.trim(), materno: $('#aMa').value.trim(), correo: $('#aCo').value.trim(), telefono: fonoVal($('#aTe')) };
+    if (!datos.nombres || !datos.paterno) { $('#aE1').textContent = 'Escribe tus nombres y tu apellido paterno.'; return; }
+    if (!/^\S+@\S+\.\S+$/.test(datos.correo)) { $('#aE1').textContent = 'Escribe tu correo: ahí te avisaremos y te enviaremos recordatorios.'; return; }
+    if (!datos.telefono) { $('#aE1').textContent = 'Escribe tu celular (8 números después del +56 9).'; return; }
+    busy(b, true, 'Enviando…');
+    api('achsSolicitar', { codigo: CODIGO, origen: achsCaso, datos: datos }).then(function (x) { achsReg = x; tw.d.telefono = datos.telefono; pintarAchs(); toast('¡Listo!'); $('#achsBox').scrollIntoView({ block: 'start' }); })
+      .catch(function (e) { $('#aE1').textContent = errMsg(e); busy(b, false); });
+  };
+  if ($('#aSub')) $('#aSub').onclick = function () {
+    var b = this, err = $('#aE5'); err.textContent = '';
+    var ins = [].filter.call(box.querySelectorAll('input[data-mod]'), function (x) { return x.files && x.files[0]; });
+    if (!ins.length) { err.textContent = 'Toca "Elegir PDF" y busca tu certificado.'; return; }
+    if (!$('#aDec').checked) { err.textContent = 'Marca la declaración para enviar.'; return; }
+    for (var k = 0; k < ins.length; k++) {
+      var f = ins[k].files[0];
+      if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') { err.textContent = '"' + f.name + '" no es un PDF. Descarga el certificado en PDF.'; return; }
+      if (f.size > 8 * 1024 * 1024) { err.textContent = '"' + f.name + '" pesa más de 8 MB.'; return; }
+    }
+    busy(b, true, 'Enviando…');
+    ins.reduce(function (p, inp, k) {
+      return p.then(function () {
+        b.textContent = 'Enviando ' + (k + 1) + ' de ' + ins.length + '…';
+        return new Promise(function (ok, ko) { var fr = new FileReader(); fr.onload = function () { ok(String(fr.result).split(',')[1]); }; fr.onerror = function () { ko(new Error('No se pudo leer el archivo.')); }; fr.readAsDataURL(inp.files[0]); })
+          .then(function (b64) { return api('achsSubir', { codigo: CODIGO, modulo: +inp.dataset.mod, archivo: b64, declaracion: true }); })
+          .then(function (x) { achsReg = x; });
+      });
+    }, Promise.resolve()).then(function () { pintarAchs(); toast(achsReg.estado === 'Completado' ? '¡Terminaste tu capacitación!' : 'Certificado recibido'); $('#achsBox').scrollIntoView({ block: 'start' }); })
+      .catch(function (e) { err.textContent = errMsg(e); busy(b, false); });
+  };
+}
+
+/* ================= CAPACITACIÓN ACHS (panel) ================= */
+function vAchs() {
+  cargando('Cargando capacitación ACHS…');
+  api('achsLista').then(function (x) {
+    if (tab !== 'achs') return;
+    var filas = x.filas, mods = x.cfg.modulos && x.cfg.modulos.length ? x.cfg.modulos : [x.cfg.curso], estado = '';
+    var vencido = function (f) { return f.estado !== 'Completado' && f.vence && f.vence < Date.now(); };
+    var cuenta = function (e) { return filas.filter(function (f) { return e === 'vencido' ? vencido(f) : f.estado === e; }).length; };
+    app.innerHTML = '<div class="card"><h2>Capacitación obligatoria ACHS (8 horas)</h2><p class="sub">Curso: <b>' + esc(x.cfg.curso) + '</b>' + (mods.length > 1 ? ' (' + mods.length + ' módulos)' : '') + '. Plazo: <b>' + x.cfg.plazo + ' días corridos</b> desde la inscripción. Los recordatorios por correo salen solos; por WhatsApp, con el botón de cada persona.</p>' +
+      '<label for="hQ">Buscar</label><input id="hQ" type="search" placeholder="Nombre, RUT, razón social o instalación">' +
+      '<div class="chips" id="hS">' + [['', 'Todas'], ['Pendiente', 'Por inscribir'], ['Inscrito', 'Haciendo el curso'], ['vencido', 'Plazo vencido'], ['Completado', 'Completados']].map(function (c, k) { return '<button class="chip' + (k ? '' : ' on') + '" data-s="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>' +
+      (x.puedeInscribir ? '<div class="row"><button class="btn pri" id="hCsv">Descargar CSV masivo para ACHS (' + cuenta('Pendiente') + ' por inscribir)</button><button class="btn" id="hTodos">Marcar todos como inscritos y notificar</button></div>' +
+        '<p class="hint" style="margin:8px 0 0">Flujo sugerido: descarga el CSV, súbelo en ACHS Virtual y luego márcalos como inscritos: les llega un correo y empieza a correr su plazo.</p>' : '') +
+      '</div><div class="kpis">' + [[cuenta('Pendiente'), 'Por inscribir'], [cuenta('Inscrito'), 'Haciendo el curso'], [cuenta('vencido'), 'Plazo vencido'], [cuenta('Completado'), 'Completados', 'main']].map(function (k) { return '<div class="kpi ' + (k[2] || '') + '"><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('') + '</div>' +
+      '<div class="card"><div class="list" id="hL"></div></div>';
+    var msgWa = function (f) {
+      var dr = f.vence ? diasRestan(f.vence) : null, nom = f.nombres.split(' ')[0];
+      if (f.estado === 'Pendiente') return 'Hola ' + nom + ', recibimos tu solicitud para el curso obligatorio ACHS "' + x.cfg.curso + '". Te avisaremos apenas te inscribamos. Puedes ver las instrucciones aquí: ' + f.link;
+      if (f.origen === 'otra') return 'Hola ' + nom + ', te recordamos enviar a la brevedad tu certificado del curso obligatorio de 8 horas (D.S. N°44). Súbelo aquí: ' + f.link;
+      return 'Hola ' + nom + ', ' + (dr == null ? '' : dr < 0 ? 'tu plazo para el curso obligatorio ACHS ya venció. ' : 'te quedan ' + dr + ' día' + (dr === 1 ? '' : 's') + ' para terminar tu curso obligatorio ACHS. ') +
+        'Entra a ' + x.cfg.urlCapacita + ' con tu RUT y clave > Capacitaciones y E-learning > Mis actividades y cursos > "' + x.cfg.curso + '". Al aprobar, descarga tu certificado PDF (Historial Académico > Todos los finalizados) y súbelo aquí: ' + f.link;
+    };
+    var pinta = function () {
+      var q = $('#hQ').value.trim().toLowerCase();
+      var vis = filas.filter(function (f) { return (!estado || (estado === 'vencido' ? vencido(f) : f.estado === estado)) && (!q || [f.nombres, f.paterno, f.materno, f.rut, f.empresa, f.instalacion].join(' ').toLowerCase().indexOf(q) >= 0); });
+      $('#hL').innerHTML = vis.length ? vis.map(function (f) {
+        var k = filas.indexOf(f), w = telWa(f.telefono), arch = f.archivos || [], dr = f.vence ? diasRestan(f.vence) : null;
+        var tagPlazo = f.estado === 'Completado' || dr == null ? '' : '<span class="tag ' + (dr < 0 ? 'Reprobado' : dr <= 5 ? 'Pendiente' : 'activo') + '" style="margin-right:6px">' + (dr < 0 ? 'Venció hace ' + (-dr) + ' día' + (dr === -1 ? '' : 's') : dr === 0 ? 'Vence hoy' : 'Quedan ' + dr + ' días') + '</span>';
+        return '<div class="it"><div class="top"><b>' + imgMarca(f.marca, 'minilogo') + esc(f.nombres + ' ' + f.paterno + ' ' + (f.materno || '')) + '</b><span>' + tagPlazo + '<span class="tag ' + (f.estado === 'Completado' ? 'Aprobado' : f.estado === 'Inscrito' ? 'activo' : 'Pendiente') + '">' + (f.estado === 'Pendiente' ? 'Por inscribir' : f.estado === 'Inscrito' ? 'Haciendo el curso' : 'Completado') + '</span></span></div>' +
+          '<div class="meta">RUT ' + esc(f.rut) + ' · ' + esc(f.correo) + ' · ' + esc(f.telefono) + ' · ' + esc(f.origenTxt) + '</div>' +
+          '<div class="meta">' + esc(f.empresa) + ' · ' + esc(f.instalacion) + ' · Solicitado ' + esc(fmtFecha(f.solicitado)) + (f.inscrito ? ' · Inscrito ' + esc(fmtFecha(f.inscrito)) : '') + (f.vence && f.estado !== 'Completado' ? ' · Vence ' + esc(fmtFecha(f.vence)) : '') + (f.completado ? ' · Completado ' + esc(fmtFecha(f.completado)) : '') +
+          ' · Certificados: ' + arch.length + (f.origen === 'otra' ? '' : ' de ' + mods.length) + '</div>' +
+          '<div class="row" style="margin-top:8px">' +
+          (x.puedeInscribir && f.estado === 'Pendiente' ? '<button class="btn sm pri" data-ins="' + k + '">Marcar como inscrito y notificar</button>' : '') +
+          (w && f.estado !== 'Completado' ? '<a class="btn sm wa" target="_blank" rel="noopener" href="https://wa.me/' + w + '?text=' + encodeURIComponent(msgWa(f)) + '">' + (f.estado === 'Inscrito' ? 'Recordar por WhatsApp' : 'Enviar WhatsApp') + '</a>' : '') +
+          arch.map(function (a) { return '<button class="btn sm" data-pdf="' + k + '|' + a.modulo + '">📄 ' + (f.origen === 'otra' ? 'Certificado ' + (a.modulo + 1) : mods.length > 1 ? 'Módulo ' + (a.modulo + 1) : 'Certificado') + '</button>'; }).join('') + '</div></div>';
+      }).join('') : '<p class="hint">No hay personas con estos filtros.</p>';
+      $('#hL').querySelectorAll('[data-ins]').forEach(function (b) { b.onclick = function () { inscribir([filas[+b.dataset.ins].id], b); }; });
+      $('#hL').querySelectorAll('[data-pdf]').forEach(function (b) { b.onclick = function () {
+        var p = b.dataset.pdf.split('|'); busy(b, true, 'Descargando…');
+        api('achsArchivo', { id: filas[+p[0]].id, modulo: +p[1] }).then(function (r) {
+          var bin = atob(r.archivo), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+          descargar(r.nombre, new Blob([u8], { type: 'application/pdf' })); busy(b, false);
+        }).catch(function (e) { toast(errMsg(e)); busy(b, false); });
+      }; });
+    };
+    var inscribir = function (ids, b) {
+      busy(b, true, 'Marcando…');
+      api('achsInscribir', { ids: ids }).then(function (r) { toast(r.marcados + ' inscrito(s) · ' + r.correos + ' correo(s) enviado(s)'); vAchs(); })
+        .catch(function (e) { toast(errMsg(e)); busy(b, false); });
+    };
+    $('#hS').querySelectorAll('.chip').forEach(function (b) { b.onclick = function () { estado = b.dataset.s; $('#hS').querySelectorAll('.chip').forEach(function (z) { z.classList.toggle('on', z === b); }); pinta(); }; });
+    $('#hQ').oninput = pinta;
+    if ($('#hCsv')) $('#hCsv').onclick = function () {
+      var pend = filas.filter(function (f) { return f.estado === 'Pendiente'; });
+      if (!pend.length) { toast('No hay personas por inscribir.'); return; }
+      var cel = function (v) { v = String(v == null ? '' : v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+      var filasCsv = [['RUT', 'Nombres', 'Apellido paterno', 'Apellido materno', 'Correo', 'Teléfono', 'Razón social', 'Instalación']].concat(pend.map(function (f) {
+        return [String(f.rut).replace(/\./g, ''), f.nombres, f.paterno, f.materno, f.correo, String(f.telefono).replace(/\s/g, ''), f.empresa, f.instalacion];
+      }));
+      descargar('Inscripcion ACHS DS44 por inscribir ' + fmtFecha(new Date()) + '.csv', new Blob(['﻿' + filasCsv.map(function (r) { return r.map(cel).join(';'); }).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    };
+    if ($('#hTodos')) $('#hTodos').onclick = function () {
+      var pend = filas.filter(function (f) { return f.estado === 'Pendiente'; });
+      if (!pend.length) { toast('No hay personas por inscribir.'); return; }
+      if (!confirm('¿Marcar a ' + pend.length + ' persona(s) como inscritas en ACHS? Les llegará un correo y empezará a correr su plazo de ' + x.cfg.plazo + ' días.')) return;
+      inscribir(pend.map(function (f) { return f.id; }), this);
+    };
+    pinta();
+  }).catch(fallo);
+}
+
 })();
 </script>
 </body>
