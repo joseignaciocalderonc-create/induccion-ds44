@@ -160,6 +160,26 @@ ol.ruta{margin:0;padding-left:20px}ol.ruta li{margin:3px 0}
 .btn.archivo{cursor:pointer;min-height:46px}.btn.archivo.elegido{border-color:var(--ok);color:var(--ok);background:var(--ok-bg)}
 .ayuda{margin-top:20px;padding:14px;border-radius:10px;background:#f3f5f9}
 .curso .cod{display:block;font:600 13.5px var(--f-txt);color:var(--mute);margin-top:4px}
+.privacidad{margin-top:16px;padding:14px 16px;border-radius:var(--r);background:#f2f5fb;border:1px solid #c9d3ea;font-size:14.5px}
+.priv-cab{font-size:15.5px;margin-bottom:6px}.privacidad ul{margin:0;padding-left:18px}.privacidad li{margin:4px 0}
+.priv-ley{font-size:12.5px;color:var(--mute);margin:8px 0 0}
+.intro{max-width:480px}.intro-pasos{list-style:none;margin:10px 0 0;padding:0}
+.intro-pasos li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:15.5px;line-height:1.35}
+.ip-n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font:700 14px/28px var(--f-tit);text-align:center}
+.ip-i{flex:none;font-size:22px;line-height:1.2}
+.ahora{margin-top:24px;font-size:17px}
+.partes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;position:sticky;top:72px;z-index:5;background:var(--card);padding:6px 0}
+.parte{display:flex;align-items:center;gap:8px;font:600 14.5px/1.25 var(--f-txt);text-align:left;padding:12px;border:2px solid var(--line2);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer;min-height:60px}
+.parte .pt-n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--line);color:var(--ink);font:700 13px/26px var(--f-tit);text-align:center}
+.parte .pt-ok{display:none;margin-left:auto;color:var(--ok);font-weight:800}
+.parte.on{border-color:var(--acc);background:var(--acc-soft)}.parte.on .pt-n{background:var(--acc);color:var(--acc-ink)}
+.parte.hecho .pt-ok{display:inline}
+.banda{margin:18px 0 0;padding:10px 14px;border-radius:10px 10px 0 0;font:800 13.5px/1.2 var(--f-tit);letter-spacing:.6px;color:#fff;background:var(--acc)}
+.banda-achs{background:#1d7a46}
+.banda + .alerta{margin-top:0;border-top-left-radius:0;border-top-right-radius:0}
+.banda + .achs{margin-top:0;border-top-left-radius:0;border-top-right-radius:0;border-color:#1d7a46}
+.mis-resp{margin-top:14px}
+@media(max-width:600px){.partes{top:58px}.parte{font-size:13.5px;padding:10px}}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .chip{font:600 13px var(--f-txt);min-height:36px;padding:6px 14px;border-radius:99px;border:1px solid var(--line2);background:#fff;color:#384152;cursor:pointer}
 .chip.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
@@ -1146,26 +1166,39 @@ function iniciarTrabajador(prueba) {
     if (ind.vencido) { aplicarMarca(ind.marca); app.innerHTML = '<div class="card narrow"><div class="cabtrab">' + imgMarca(ind.marca) + '</div><h2>Link vencido</h2><p>Este link de inducción de ' + esc(ind.empresa) + ' ya venció porque no se usó a tiempo.</p><p class="hint">Pide a tu supervisor que te lo renueve; puedes seguir usando este mismo link una vez renovado.</p></div>'; return; }
     if (ind.caducado) { vAprobado(); return; }
     aplicarMarca(ind.marca); tw.inicio = Date.now();
+    var verIntro = !LS.get('ind44_intro_' + (CODIGO || 'prueba'));
     tw.d = prueba ? { nombre: 'Persona de prueba', rut: '11.111.111-1', cargo: (ind.cargos || [])[0] || 'Cargo de prueba', correo: '', telefono: '' }
                   : { nombre: ind.trabajador || '', rut: ind.rut || '', correo: ind.correo || '', telefono: ind.telefono || '' };
     tw.prog = ind.videos.map(function () { return { seg: 0, pct: 0, visto: false }; });
     tw.resp = ind.preguntas.map(function () { return null; });
     pasoT();
+    if (verIntro) mostrarPasos();
   }).catch(function (e) { app.innerHTML = '<div class="card narrow"><h2>No se pudo cargar</h2><p>' + esc(errMsg(e)) + '</p></div>'; });
 }
 /* Link de una inducción ya aprobada: ya no se puede rendir, pero sí continuar con BUK y la capacitación ACHS. */
 function vAprobado() {
   aplicarMarca(ind.marca); tw = { step: 3, d: { nombre: ind.trabajador, correo: ind.correo, telefono: ind.telefono, rut: ind.rut }, prog: [], resp: [], res: null };
-  var buk = ind.final && ind.final.activo !== false;
-  var bukHtml = buk ? pasoFinal(ind.final) : '';
-  var k = bukHtml.indexOf('<div class="compromiso">'); if (k > 0) bukHtml = bukHtml.slice(0, k) + '</div>';
-  k = bukHtml.indexOf('<div class="final">'); if (k > 0) bukHtml = bukHtml.slice(k);
   app.innerHTML = '<div class="card"><div class="cabtrab">' + imgMarca(ind.marca) + '</div><h2>✓ Tu inducción está aprobada</h2>' +
-    '<p class="sub">' + esc(ind.empresa) + (ind.instalacion ? ' · ' + esc(ind.instalacion) : '') + '. La prueba ya no se puede volver a rendir con este link.</p>' +
-    (buk ? '<div class="alerta"><span class="alerta-ico">⚠️</span><div><b>¿Ya firmaste tu documento en BUK?</b> Si no lo has hecho, revisa tu correo: te llegó el mensaje "Necesitamos tu firma para un documento".</div></div>' +
-      '<details style="margin-top:10px"><summary>Ver otra vez cómo firmar en BUK</summary>' + bukHtml + '</details>' : '') +
-    moduloAchs(ind.achs) + (ind.achs ? '' : '<p class="hint" style="margin-top:14px">Si necesitas realizar la inducción de nuevo, pide un link nuevo a tu supervisor.</p>') + '</div>';
-  pintarAchs();
+    '<p class="sub">' + esc(ind.empresa) + (ind.instalacion ? ' · ' + esc(ind.instalacion) : '') + '</p>' +
+    (partesFinal().length ? zonaFinal() : '<p class="hint">Si necesitas realizar la inducción de nuevo, pide un link nuevo a tu supervisor.</p>') + '</div>';
+  activarZonaFinal();
+}
+
+/* Ventana flotante con los pasos de la inducción (se muestra al comenzar). */
+function mostrarPasos() {
+  var buk = ind.final && ind.final.activo !== false, achs = !!ind.achs;
+  var pasos = [['📝', 'Tus datos', 'Revisa tu nombre, RUT y cargo.'], ['▶️', 'Mira los videos', 'Son ' + ind.videos.length + ' videos cortos de seguridad.'],
+    ['✅', 'Responde la prueba', ind.total + ' preguntas. Apruebas con ' + ind.minimo + '%.']];
+  if (buk) pasos.push(['✍️', 'Firma en BUK', 'Te mostramos cómo firmar tu documento.']);
+  if (achs) pasos.push(['🎓', 'Curso ACHS de 8 horas', 'Lo haces en ACHS y envías tu certificado a tu supervisor.']);
+  var m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = '<div class="card narrow intro" style="margin:0"><div class="cabtrab" style="justify-content:center">' + imgMarca(ind.marca) + '</div>' +
+    '<h2 style="text-align:center">Tu inducción en ' + pasos.length + ' pasos</h2><p class="sub" style="text-align:center">Así es el camino. Puedes volver a este link cuando quieras.</p>' +
+    '<ol class="intro-pasos">' + pasos.map(function (p, i) { return '<li><span class="ip-n">' + (i + 1) + '</span><span class="ip-i">' + p[0] + '</span><span><b>' + p[1] + '</b><br>' + p[2] + '</span></li>'; }).join('') + '</ol>' +
+    '<div class="row"><button class="btn pri full grande" data-x>Comenzar</button></div></div>';
+  document.body.appendChild(m);
+  var cerrar = function () { m.remove(); LS.set('ind44_intro_' + (CODIGO || 'prueba'), '1'); };
+  m.onclick = function (e) { if (e.target === m || e.target.hasAttribute('data-x')) cerrar(); };
 }
 function salirPrueba() { pararPlayer(); aplicarMarca(yo && yo.rol === 'supervisor' ? marcaActual : MARCA_GRUPO); entrar(); }
 function pasoT() {
@@ -1178,7 +1211,7 @@ function pasoT() {
   scrollTo(0, 0);
 }
 function tDatos() {
-  $('#tb').innerHTML = '<div class="cabtrab">' + imgMarca(ind.marca) + '</div><h2>Inducción de seguridad</h2><p class="sub">Razón social: <b id="xE"></b><br>Instalación: <b id="xI"></b></p>' +
+  $('#tb').innerHTML = '<div class="cabtrab">' + imgMarca(ind.marca) + '<button class="btn sm" id="tPasos" style="margin-left:auto">ℹ️ Ver los pasos</button></div><h2>Inducción de seguridad</h2><p class="sub">Razón social: <b id="xE"></b><br>Instalación: <b id="xI"></b></p>' +
     '<p>Verás ' + ind.videos.length + ' videos y luego responderás una prueba de ' + ind.total + ' preguntas. Para aprobar necesitas ' + esc(criterioTxt(ind)) + '.</p>' +
     '<div class="grid"><div><label for="tN">Nombre completo</label><input id="tN" autocomplete="name"></div>' +
     '<div><label for="tR">RUT</label><input id="tR" inputmode="text" autocapitalize="characters" maxlength="12" placeholder="12.345.678-9"><p class="hint" style="margin:4px 0 0">Escribe solo números y dígito verificador; los puntos y el guion se ponen solos.</p></div>' +
@@ -1187,10 +1220,9 @@ function tDatos() {
       : '<div><label for="tC">Cargo</label><input id="tC"></div>') +
     '<div><label for="tM">Correo (opcional)</label><input id="tM" type="email" autocomplete="email"></div>' +
     '<div><label for="tF">Teléfono</label>' + fonoHtml('tF') + '</div></div>' +
-    '<p class="hint" style="margin-top:14px">Tus datos (nombre, RUT, cargo y contacto) y tu resultado se usan solo para registrar el cumplimiento de la información de riesgos laborales (D.S. N°44) de ' + esc(ind.empresa) + '. Los ven tu supervisor y el experto en prevención de riesgos a cargo.</p>' +
-    '<label class="chk"><input type="checkbox" id="tPriv"' + (tw.d.priv ? ' checked' : '') + '> Entiendo el uso de mis datos</label>' +
     '<div class="err" id="tE"></div><div class="row"><button class="btn pri full" id="tB">Continuar</button></div>';
   $('#xE').textContent = ind.empresa; $('#xI').textContent = ind.instalacion;
+  $('#tPasos').onclick = mostrarPasos;
   var f = { tN: 'nombre', tR: 'rut', tC: 'cargo', tM: 'correo' };
   Object.keys(f).forEach(function (k) { $('#' + k).value = tw.d[f[k]] || ''; });
   $('#tF').value = fono8(tw.d.telefono); fonoActivar($('#tF')); rutActivar($('#tR'), $('#tE'));
@@ -1198,8 +1230,6 @@ function tDatos() {
   $('#tB').onclick = function () {
     Object.keys(f).forEach(function (k) { tw.d[f[k]] = $('#' + k).value.trim(); });
     tw.d.rut = rutFmt(tw.d.rut); tw.d.telefono = fonoVal($('#tF'));
-    tw.d.priv = $('#tPriv').checked;
-    if (!tw.d.priv) { $('#tE').textContent = 'Marca "Entiendo el uso de mis datos" para continuar.'; return; }
     if ($('#tF').value.trim() && !tw.d.telefono) { $('#tE').textContent = 'El teléfono debe tener 8 dígitos después del +56 9.'; return; }
     var d = tw.d, e = !d.nombre ? 'Escribe tu nombre completo.' : !rutOK(d.rut) ? 'El RUT no es válido.' : !d.cargo ? 'Elige tu cargo.' : (d.correo && !/^\S+@\S+\.\S+$/.test(d.correo)) ? 'Revisa tu correo.' : '';
     if (e) { $('#tE').textContent = e; return; }
@@ -1297,34 +1327,67 @@ function pasoFinal(f) {
 }
 function tRes() {
   var r = tw.res;
+  var revisar = r.detalle && r.detalle.length ? '<div class="list">' + r.detalle.map(function (d, i) {
+      return '<div class="it fb ' + (d.ok ? 'bien' : 'mal') + '"><p style="font-weight:600;margin-bottom:6px">' + (d.ok ? '✓ ' : '✗ ') + (i + 1) + '. ' + esc(d.p) + '</p>' +
+        (d.ok ? '<p class="okm" style="margin:0">Correcto: ' + esc(d.correcta) + '</p>'
+              : '<p style="margin:0 0 4px;color:var(--bad)">Tu respuesta: ' + esc(d.elegida) + '</p><p class="okm" style="margin:0">Respuesta correcta: ' + esc(d.correcta) + '</p>') + '</div>';
+    }).join('') + '</div>' : '';
   $('#tb').innerHTML = '<div class="big" style="color:var(--' + (r.aprobado ? 'ok' : 'bad') + ')">' + esc(r.pct) + '%</div>' +
     '<h2 style="margin-top:10px">' + (r.aprobado ? '¡Aprobaste la inducción!' : 'No alcanzaste el mínimo') + '</h2>' +
     '<p>' + esc(r.buenas) + ' de ' + esc(r.total) + ' respuestas correctas. Se exige ' + esc(criterioTxt({ minimo: r.minimo, total: r.total, puntos: ind.puntos })) + '.</p>' +
     (tw.prueba ? '<p><b>Modo prueba:</b> este resultado no se guardó ni se enviaron correos.</p><div class="row"><button class="btn" id="tCert">Ver certificado de ejemplo</button><button class="btn pri" id="tSalir">Volver al panel</button></div>'
-               : '<p>' + (r.aprobado ? 'Tu resultado y tu certificado quedaron registrados y fueron enviados a tu supervisor y al experto en prevención de riesgos. Este link ya no se puede volver a usar.' : 'Vuelve a ver los videos y rinde la prueba otra vez.') + '</p>') +
-    (r.aprobado ? '' : '<div class="row"><button class="btn pri full" id="tR">Volver a intentarlo</button></div>') +
-    (r.aprobado ? pasoFinal(ind.final) + moduloAchs(ind.achs) + (tw.prueba ? '' : '<div class="row" style="margin-top:18px"><button class="btn pri full" id="tFin">Terminar y salir</button></div>') : '') +
-    (r.detalle && r.detalle.length ? '<h3 style="margin-top:26px">Revisa tus respuestas</h3><div class="list">' + r.detalle.map(function (d, i) {
-      return '<div class="it fb ' + (d.ok ? 'bien' : 'mal') + '"><p style="font-weight:600;margin-bottom:6px">' + (d.ok ? '✓ ' : '✗ ') + (i + 1) + '. ' + esc(d.p) + '</p>' +
-        (d.ok ? '<p class="okm" style="margin:0">Correcto: ' + esc(d.correcta) + '</p>'
-              : '<p style="margin:0 0 4px;color:var(--bad)">Tu respuesta: ' + esc(d.elegida) + '</p><p class="okm" style="margin:0">Respuesta correcta: ' + esc(d.correcta) + '</p>') + '</div>';
-    }).join('') + '</div>' : '');
+               : '<p>' + (r.aprobado ? 'Tu resultado quedó registrado y se envió a tu supervisor.' : 'Vuelve a ver los videos y rinde la prueba otra vez.') + '</p>') +
+    (r.aprobado ? (revisar ? '<details class="mis-resp"><summary>Ver mis respuestas</summary>' + revisar + '</details>' : '') + zonaFinal()
+                : '<div class="row"><button class="btn pri full" id="tR">Volver a intentarlo</button></div>' + (revisar ? '<h3 style="margin-top:26px">Revisa tus respuestas</h3>' + revisar : ''));
   if (tw.prueba) { $('#tSalir').onclick = salirPrueba; $('#tCert').onclick = function () { certificado(r.resultado, this); }; }
-  pintarAchs();
-  if ($('#tFin')) $('#tFin').onclick = function () {
-    var f = ind.final, conBuk = !!$('#tBuk');
-    if (conBuk && !$('#tBuk').checked) { $('#tBukE').textContent = 'Antes de salir, marca que viste cómo firmar tu documento en BUK.'; $('#tBuk').scrollIntoView({ block: 'center' }); return; }
-    pararPlayer(); $('#nav').hidden = true;
-    app.innerHTML = '<div class="card narrow" style="text-align:center"><div class="cabtrab" style="justify-content:center">' + imgMarca(ind.marca) + '</div>' +
-      '<div class="big" style="color:var(--ok);font-size:56px">✓</div><h2>Inducción finalizada</h2><p>Gracias, ' + esc((tw.d.nombre || '').split(' ')[0]) + '. Tu inducción quedó registrada.</p>' +
-      (conBuk ? '<div class="alerta" style="text-align:left"><span class="alerta-ico">⚠️</span><div><b>No olvides firmar tu documento en BUK.</b> Revisa tu correo: te llegará el mensaje "Necesitamos tu firma para un documento".</div></div>' : '') +
-      '<p class="hint" style="margin-top:16px">Ya puedes cerrar esta ventana.</p></div>';
-    scrollTo(0, 0);
-    try { window.close(); } catch (e) {}
-  };
+  if (r.aprobado) activarZonaFinal();
   if (!r.aprobado) $('#tR').onclick = function () { tw.resp = ind.preguntas.map(function () { return null; }); tw.step = ind.videos.length ? 1 : 2; pasoT(); };
 }
-
+/* Después de aprobar: Parte 1 Firma en BUK y Parte 2 Curso ACHS, como dos pestañas grandes. */
+var parteActual = '';
+function partesFinal() { var p = []; if (ind.final && ind.final.activo !== false) p.push('buk'); if (ind.achs) p.push('achs'); return p; }
+function bukListo() { return LS.get('ind44_buk_' + (CODIGO || 'prueba')) === '1'; }
+function zonaFinal() {
+  var p = partesFinal(); if (!p.length) return tw.prueba ? '' : '<div class="row" style="margin-top:18px"><button class="btn pri full" id="tFin">Terminar y salir</button></div>';
+  var nom = { buk: ['✍️', 'Firma en BUK'], achs: ['🎓', 'Curso ACHS 8 horas'] };
+  return '<div class="ahora"><b>Ahora te falta' + (p.length > 1 ? 'n ' + p.length + ' pasos' : ' 1 paso') + ' para terminar:</b></div>' +
+    (p.length > 1 ? '<div class="partes" id="partes">' + p.map(function (k, i) { return '<button class="parte" data-p="' + k + '"><span class="pt-n">' + (i + 1) + '</span><span class="pt-t">' + nom[k][0] + ' ' + nom[k][1] + '</span><span class="pt-ok">✓</span></button>'; }).join('') + '</div>' : '') +
+    '<div id="parteBox"></div>';
+}
+function activarZonaFinal() {
+  var p = partesFinal(); if (!p.length) { if ($('#tFin')) $('#tFin').onclick = terminar; return; }
+  document.querySelectorAll('#partes .parte').forEach(function (b) { b.onclick = function () { verParte(b.dataset.p, true); }; });
+  verParte(p.length > 1 && bukListo() ? 'achs' : p[0], false);
+}
+function verParte(k, mover) {
+  var p = partesFinal(), n = p.indexOf(k) + 1, tot = p.length, box = $('#parteBox'); parteActual = k;
+  document.querySelectorAll('#partes .parte').forEach(function (b) { b.classList.toggle('on', b.dataset.p === k); b.classList.toggle('hecho', b.dataset.p === 'buk' ? bukListo() : !!(achsReg && achsReg.estado === 'Completado')); });
+  var banda = '<div class="banda banda-' + k + '">PARTE ' + n + ' DE ' + tot + ' · ' + (k === 'buk' ? 'FIRMA EN BUK' : 'CURSO ACHS DE 8 HORAS') + '</div>';
+  var siguiente = n < tot ? '<div class="row" style="margin-top:18px"><button class="btn pri full grande" id="tSig">Listo, ir a la parte ' + (n + 1) + ': ' + (p[n] === 'achs' ? 'Curso ACHS →' : 'Firma en BUK →') + '</button></div>'
+    : (tw.prueba ? '' : '<div class="row" style="margin-top:18px"><button class="btn pri full grande" id="tFin">Terminar y salir</button></div>');
+  if (k === 'buk') box.innerHTML = banda + pasoFinal(ind.final) + siguiente;
+  else { box.innerHTML = banda + moduloAchs(ind.achs) + siguiente; pintarAchs(); }
+  if ($('#tBuk') && bukListo()) $('#tBuk').checked = true;
+  var validaBuk = function () {
+    if ($('#tBuk') && !$('#tBuk').checked) { $('#tBukE').textContent = 'Marca la casilla para confirmar que viste cómo firmar tu documento en BUK.'; $('#tBuk').scrollIntoView({ block: 'center' }); return false; }
+    if (k === 'buk') LS.set('ind44_buk_' + (CODIGO || 'prueba'), '1');
+    return true;
+  };
+  if ($('#tSig')) $('#tSig').onclick = function () { if (validaBuk()) verParte(p[n], true); };
+  if ($('#tFin')) $('#tFin').onclick = function () { if (validaBuk()) terminar(); };
+  if (mover) { var z = $('#partes') || box; scrollTo({ top: z.getBoundingClientRect().top + scrollY - 80, behavior: 'smooth' }); }
+}
+function terminar() {
+  var buk = partesFinal().indexOf('buk') >= 0, achs = ind.achs && !(achsReg && achsReg.estado === 'Completado');
+  pararPlayer(); $('#nav').hidden = true;
+  app.innerHTML = '<div class="card narrow" style="text-align:center"><div class="cabtrab" style="justify-content:center">' + imgMarca(ind.marca) + '</div>' +
+    '<div class="big" style="color:var(--ok);font-size:56px">✓</div><h2>¡Gracias, ' + esc((tw.d.nombre || '').split(' ')[0]) + '!</h2><p>Tu inducción quedó registrada.</p>' +
+    (buk || achs ? '<div class="alerta" style="text-align:left"><span class="alerta-ico">⚠️</span><div><b>No olvides:</b><ul style="margin:6px 0 0;padding-left:18px">' +
+      (buk ? '<li>Firmar tu documento en <b>BUK</b>.</li>' : '') + (achs ? '<li>Hacer tu <b>curso ACHS de 8 horas</b> y enviar tu certificado a tu supervisor. Vuelve con este mismo link.</li>' : '') + '</ul></div></div>' : '') +
+    '<p class="hint" style="margin-top:16px">Ya puedes cerrar esta ventana.</p></div>';
+  scrollTo(0, 0);
+  try { window.close(); } catch (e) {}
+}
 /* ================= CAPACITACIÓN OBLIGATORIA ACHS (persona trabajadora) ================= */
 var achsReg = null, achsCfg = null, achsAyuda = null, achsCaso = '';
 function modsAchs(c, origen) { return origen === 'otra' ? ['Certificado 1', 'Certificado 2 (si tienes más de uno)', 'Certificado 3', 'Certificado 4'] : (c.modulos && c.modulos.length ? c.modulos : [c.curso]); }
@@ -1392,7 +1455,7 @@ function pintarAchs() {
   var pasosCurso = otra ? '' :
     paso(2, 'Paso 2: Activa tu cuenta ACHS (solo la primera vez)', false,
       '<p>Si ya tienes clave de ACHS Virtual, salta al paso 3.</p><ul class="lista"><li>Ten tu <b>carnet de identidad</b> a mano: te pedirán el <b>número de documento</b> (o número de serie).</li><li>En ACHS, toca <b>"Crear cuenta"</b>.</li><li>Te llegará un <b>código por correo o mensaje de texto</b> para activar tu clave.</li><li>¿Olvidaste tu clave? Toca <b>"¿Olvidaste tu contraseña?"</b>.</li></ul>' +
-      videoYT(c.video1) + botonExterno(c.urlCuenta, 'Ir a crear o activar mi cuenta ACHS')) +
+      videoYT(c.video1) + botonExterno(c.urlCuenta, 'Ir a ACHS Virtual a crear o activar mi cuenta')) +
     paso(3, 'Paso 3: Haz el curso en ACHS', !!subidos.length,
       (r && r.estado === 'Pendiente' ? '<p class="aviso-sm">⏳ Espera nuestro aviso de inscripción antes de buscar el curso.</p>' : '') +
       '<p>Toca el botón de abajo, entra con tu <b>RUT y clave</b> y abre el curso. Si no lo ves, búscalo así:</p><ol class="ruta"><li><b>Capacitaciones y E-learning</b></li><li><b>Mis actividades y cursos</b></li><li><b>' + esc(varios ? 'Cada uno de los ' + mods.length + ' módulos' : c.curso) + '</b>' + (c.codigo ? ' (código ' + esc(c.codigo) + ')' : '') + '</li></ol>' +
@@ -1405,8 +1468,8 @@ function pintarAchs() {
   // ---- Último paso: subir el certificado ----
   var nUlt = otra ? 2 : 5;
   var pUlt = completo ? '<div class="ok-box">✓ Recibimos ' + (subidos.length > 1 ? 'tus ' + subidos.length + ' certificados' : 'tu certificado') + '. ¡Gracias!</div>'
-    : !r ? '<p class="hint" style="margin:0">Primero completa el paso 1.</p>'
-    : (otra ? '<p><b>Envía tu certificado a la brevedad.</b> Le llegará a tu supervisor. Si tienes más de un certificado, súbelos todos.</p>' : '<p>Elige el archivo PDF de tu certificado' + (varios ? ' de cada módulo. Puedes subirlos de a uno, a medida que los termines.' : '.') + '</p>') +
+    : !r ? '<p style="margin:0">Cuando termines el curso y tengas tu certificado en PDF, <b>súbelo aquí de inmediato</b>: le llegará a <b>tu supervisor a cargo</b>.</p><p class="hint" style="margin:6px 0 0">Para poder subirlo, primero completa el paso 1.</p>'
+    : (otra ? '<p><b>Envía tu certificado a la brevedad.</b> Le llegará a tu supervisor a cargo. Si tienes más de un certificado, súbelos todos.</p>' : '<p>Apenas termines el curso y tengas tu certificado, <b>envíalo de inmediato</b>: le llegará a <b>tu supervisor a cargo</b>.</p>') +
       mods.map(function (m, i) { var h = hecho(i);
         if (otra && i > 0 && !hecho(i - 1) && !h) return '';
         return '<div class="subida"><div><b>' + (varios ? 'Módulo ' + (i + 1) + ': ' : '') + esc(m) + '</b>' + (h ? '<div class="okm" style="margin:2px 0 0">✓ Recibido el ' + esc(fmtFecha(h.fecha)) + '</div>' : '') + '</div>' +
@@ -1422,7 +1485,7 @@ function pintarAchs() {
       (varios ? '<p class="hint" style="margin:8px 0 0">Tiene <b>' + mods.length + ' módulos</b> de 2 horas, cada uno con su certificado:</p><ol class="mods">' + mods.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ol>' : '')) +
     '<p class="hint" style="margin:10px 0 0">⏱️ Desde que quedas inscrito tienes <b>' + c.plazo + ' días corridos</b> para hacer el curso y enviar tu certificado. Te iremos recordando por correo.</p>' +
     guardar +
-    paso(1, 'Paso 1: Cuéntanos tu caso', !!r, p1) + pasosCurso + paso(nUlt, 'Paso ' + nUlt + ': Sube tu certificado', completo, pUlt) +
+    paso(1, 'Paso 1: Cuéntanos tu caso', !!r, p1) + pasosCurso + paso(nUlt, 'Paso ' + nUlt + ': Envía tu certificado a tu supervisor', completo, pUlt) +
     (ayuda ? '<div class="ayuda"><p style="margin:0 0 8px"><b>¿Tienes dudas o problemas?</b> Escríbele a quien te envió este link:</p>' + ayuda + '</div>' : '');
 
   // ---- eventos ----
