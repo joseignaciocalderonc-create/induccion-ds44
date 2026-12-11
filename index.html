@@ -601,7 +601,7 @@ function barraEquipo() {
 }
 function entrar() {
   cargando('Cargando…');
-  return api('yo').then(function (r) { yo = r.perfil; empresas = r.empresas; aplicarMarca(r.marca); panel(); })
+  return api('yo').then(function (r) { yo = r.perfil; ACHS_ON = r.achs === true; empresas = r.empresas; aplicarMarca(r.marca); panel(); })
     .catch(function (e) { if (token) { token = null; LS.set('ind44_tk', null); } vAcceso('ingresar', errMsg(e) === 'SESION' ? '' : errMsg(e)); });
 }
 
@@ -703,6 +703,7 @@ function instalarApp() {
 
 /* ================= PANEL ================= */
 function esExperto() { return yo && yo.rol === 'experto'; }
+var ACHS_ON = false;
 function esCoadmin() { return yo && yo.tipo === 'Co-administrador'; }
 function panel() {
   $('#who').innerHTML = '<b>' + esc(yo.nombre) + '</b>' + (yo.admin ? 'Administrador' : esExperto() ? 'Experto en prevención' : (yo.tipo || 'Supervisor') + (yo.empresa ? ' · ' + esc(yo.empresa) : ''));
@@ -712,6 +713,7 @@ function panel() {
       ? [['enviar', 'Enviar inducción'], ['cumplimiento', 'Cumplimiento'], ['achs', 'Capacitación ACHS'], ['cuenta', 'Cuenta']]
       : esCoadmin() ? [['cumplimiento', 'Cumplimiento'], ['achs', 'Capacitación ACHS'], ['cuenta', 'Cuenta']]
       : [['enviar', 'Enviar inducción'], ['cumplimiento', 'Inducciones'], ['achs', 'Capacitación ACHS'], ['cuenta', 'Cuenta']];
+  if (!ACHS_ON) tabs = tabs.filter(function (t) { return t[0] !== 'achs'; });
   var nav = $('#nav'); nav.hidden = false;
   nav.innerHTML = tabs.map(function (t) { return '<button data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('');
   nav.querySelectorAll('button').forEach(function (b) { b.onclick = function () { ir(b.dataset.t); }; });
@@ -1059,8 +1061,9 @@ function vConfig() {
       '<label for="fPas">Pasos (uno por línea; una línea que empieza con # es un subtítulo)</label><textarea id="fPas" style="min-height:220px">' + esc((x.final.pasos || []).join('\n')) + '</textarea>' +
       '<label for="fDoc">Guías en PDF (una por línea: Nombre | link)</label><textarea id="fDoc" style="min-height:90px" placeholder="Guía BUK paso 1 | guia-buk-1.pdf">' + esc((x.final.docs || []).map(function (d) { return d.t + ' | ' + d.u; }).join('\n')) + '</textarea>' +
       '<p class="hint">Para el link de cada PDF: súbelo a GitHub junto a los demás archivos y escribe solo su nombre (por ejemplo <b>guia-buk-1.pdf</b>), o pega un link de Google Drive compartido como "Cualquier persona con el enlace".</p>' +
-      '<h3>Capacitación obligatoria ACHS (8 horas)</h3><p class="hint">Se muestra a la persona trabajadora <b>después del paso de BUK</b>, cuando aprueba. Con el mismo link puede volver más tarde a subir su certificado.</p>' +
-      '<label class="chk"><input type="checkbox" id="hAct"' + (x.achs.activo !== false ? ' checked' : '') + '> Mostrar la guía de capacitación ACHS</label>' +
+      '<h3>Capacitación ACHS (8 horas)</h3><p class="hint">Mientras esté desactivada queda <b>oculta para todos</b>: la persona trabajadora no la ve, no aparece la pestaña en el panel y no se envían correos ni recordatorios.</p>' +
+      '<label class="chk"><input type="checkbox" id="hAct"' + (x.achs.activo === true ? ' checked' : '') + '> Mostrar la capacitación ACHS (solo el administrador puede activarla)</label>' +
+      '<div id="hMas"' + (x.achs.activo === true ? '' : ' hidden') + '>' +
       '<div class="grid"><div><label for="hPl">Plazo para hacer el curso y enviar el certificado (días corridos desde la inscripción)</label><input id="hPl" type="number" min="1" max="120" value="' + esc(x.achs.plazo || 30) + '"></div></div>' +
       '<label class="chk"><input type="checkbox" id="hRec"' + (x.achs.recordatorios !== false ? ' checked' : '') + '> Enviar recordatorios automáticos por correo (días 7, 14 y 21, y los últimos días antes de vencer; al vencer se avisa al supervisor y al APR)</label>' +
       '<div class="grid"><div><label for="hCur">Nombre exacto del curso</label><input id="hCur" value="' + esc(x.achs.curso) + '"></div>' +
@@ -1070,7 +1073,7 @@ function vConfig() {
       '<div class="grid"><div><label for="hUc">Link para crear / activar la cuenta ACHS</label><input id="hUc" type="url" value="' + esc(x.achs.urlCuenta) + '"></div>' +
       '<div><label for="hUa">Link de ACHS Capacita (para hacer el curso)</label><input id="hUa" type="url" value="' + esc(x.achs.urlCapacita) + '"></div>' +
       '<div><label for="hV1">Video tutorial: crear / activar cuenta (YouTube)</label><input id="hV1" type="url" value="' + esc(x.achs.video1) + '" placeholder="https://youtu.be/…"></div>' +
-      '<div><label for="hV2">Video tutorial: realizar el curso (YouTube)</label><input id="hV2" type="url" value="' + esc(x.achs.video2) + '" placeholder="https://youtu.be/…"></div></div>' +
+      '<div><label for="hV2">Video tutorial: realizar el curso (YouTube)</label><input id="hV2" type="url" value="' + esc(x.achs.video2) + '" placeholder="https://youtu.be/…"></div></div></div>' +
       '<h3>Preguntas de la prueba</h3><p class="hint">Primera línea: la pregunta. Debajo, una alternativa por línea; marca la correcta con <b>*</b> al inicio. Línea en blanco entre preguntas.</p>' +
       '<textarea id="cPre" style="min-height:320px">' + esc(x.preguntas.map(function (q) { return [q.p].concat(q.o.map(function (o, j) { return (j === q.c ? '*' : '') + o; })).join('\n'); }).join('\n\n')) + '</textarea>' +
       '<h3>Aprobación, tiempo de inducción e informes</h3><div class="grid">' +
@@ -1086,6 +1089,7 @@ function vConfig() {
       '<div class="err" id="cE"></div><div class="row"><button class="btn pri full" id="cB">Guardar configuración</button></div></div>' +
       '<div class="card peligro-zona"><h3 style="margin-top:0">Dejar la app en blanco</h3><p class="hint">Borra <b>todas</b> las inducciones enviadas y sus resultados (por ejemplo, las de prueba antes de presentar la app). No borra las cuentas ni la configuración. No se puede deshacer.</p>' +
       '<label for="bTxt">Escribe BORRAR para confirmar</label><input id="bTxt" autocomplete="off"><div class="row"><button class="btn peligro" id="bBtn">Borrar todas las inducciones</button></div></div>';
+    $('#hAct').onchange = function () { $('#hMas').hidden = !this.checked; };
     $('#cTm').onchange = function () { $('#cTfBox').hidden = this.value !== 'fijo'; };
     $('#bBtn').onclick = function () {
       var b = this; if ($('#bTxt').value.trim().toUpperCase() !== 'BORRAR') { toast('Escribe BORRAR para confirmar.'); return; }
@@ -1195,7 +1199,7 @@ function vConfig() {
         final: { activo: $('#fAct').checked, titulo: $('#fTit').value.trim(), texto: $('#fTxt').value.trim(), video: fVid, pasos: $('#fPas').value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean), docs: docs },
         correos_resumen: $('#cRes').value.trim(), resumen_dia: +$('#cRd').value, resumen_hora: +$('#cRh').value } })
         .then(function () { return api('yo'); })
-        .then(function (r) { empresas = r.empresas; toast('Configuración guardada'); busy(b, false); vConfig(); })
+        .then(function (r) { empresas = r.empresas; var cambio = ACHS_ON !== (r.achs === true); ACHS_ON = r.achs === true; toast('Configuración guardada'); busy(b, false); if (cambio) panel(); ir('config'); })
         .catch(function (e) { $('#cE').textContent = errMsg(e); busy(b, false); });
     };
   }).catch(fallo);
@@ -1280,8 +1284,8 @@ function tDatos() {
     (ind.cargos && ind.cargos.length
       ? '<div><label for="tC">Cargo</label><select id="tC"><option value="">Elige tu cargo</option>' + ind.cargos.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select><p class="hint" style="margin:4px 0 0">Según lo indicado en tu contrato de trabajo.</p></div>'
       : '<div><label for="tC">Cargo</label><input id="tC"></div>') +
-    '<div><label for="tM">Correo</label><input id="tM" type="email" autocomplete="email" autocapitalize="none" placeholder="nombre@correo.cl"><p class="hint" style="margin:4px 0 0">Obligatorio: aquí te inscribiremos en el curso ACHS.</p></div>' +
-    '<div><label for="tF">Celular (WhatsApp)</label>' + fonoHtml('tF') + '<p class="hint" style="margin:4px 0 0">Obligatorio: para avisarte de tu curso ACHS.</p></div></div>' +
+    '<div><label for="tM">Correo</label><input id="tM" type="email" autocomplete="email" autocapitalize="none" placeholder="nombre@correo.cl"><p class="hint" style="margin:4px 0 0">Obligatorio: para enviarte información de tu inducción.</p></div>' +
+    '<div><label for="tF">Celular (WhatsApp)</label>' + fonoHtml('tF') + '<p class="hint" style="margin:4px 0 0">Obligatorio: para contactarte por tu inducción.</p></div></div>' +
     '<div class="err" id="tE"></div><div class="row"><button class="btn pri full" id="tB">Continuar</button></div>';
   $('#xE').textContent = ind.empresa; $('#xI').textContent = ind.instalacion;
   $('#tPasos').onclick = mostrarPasos;
@@ -1424,7 +1428,7 @@ function activarZonaFinal() {
 function verParte(k, mover) {
   var p = partesFinal(), n = p.indexOf(k) + 1, tot = p.length, box = $('#parteBox'); parteActual = k;
   document.querySelectorAll('#partes .parte').forEach(function (b) { b.classList.toggle('on', b.dataset.p === k); b.classList.toggle('hecho', b.dataset.p === 'buk' ? bukListo() : !!(achsReg && achsReg.estado === 'Completado')); });
-  var banda = '<div class="banda banda-' + k + '">PARTE ' + n + ' DE ' + tot + ' · ' + (k === 'buk' ? 'FIRMA EN BUK' : 'CURSO ACHS DE 8 HORAS') + '</div>';
+  var banda = '<div class="banda banda-' + k + '">' + (tot > 1 ? 'PARTE ' + n + ' DE ' + tot + ' · ' : 'ÚLTIMO PASO · ') + (k === 'buk' ? 'FIRMA EN BUK' : 'CURSO ACHS DE 8 HORAS') + '</div>';
   var siguiente = n < tot ? '<div class="row" style="margin-top:18px"><button class="btn pri full grande" id="tSig">Listo, ir a la parte ' + (n + 1) + ': ' + (p[n] === 'achs' ? 'Curso ACHS →' : 'Firma en BUK →') + '</button></div>'
     : '<div class="row" style="margin-top:18px"><button class="btn pri full grande" id="tFin">Terminar y salir</button></div>';
   if (k === 'buk') box.innerHTML = banda + pasoFinal(ind.final) + siguiente;
