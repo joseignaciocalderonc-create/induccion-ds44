@@ -743,7 +743,7 @@ function vEnviar() {
     '<div><label for="sR">RUT de la persona trabajadora</label><input id="sR" autocomplete="off" maxlength="12" placeholder="12.345.678-9"></div>' +
     '<div><label for="sC">Correo</label><input id="sC" type="email" placeholder="Recibe el link automáticamente"></div>' +
     '<div><label for="sT">Teléfono (WhatsApp)</label>' + fonoHtml('sT') + '</div></div>' +
-    '<p class="hint" style="margin-top:10px">Ingresa al menos el correo o el teléfono. El link solo funciona con el RUT indicado y vence en ' + (vigenciaLink || 30) + ' días si no se usa.</p>' +
+    '<p class="hint" style="margin-top:10px">El teléfono (WhatsApp) es obligatorio; el correo es opcional, la persona lo ingresa al hacer la inducción. El link solo funciona con el RUT indicado y vence en ' + (vigenciaLink || 30) + ' días si no se usa.</p>' +
     '<div class="err" id="sErr"></div><div class="row"><button class="btn pri full" id="sB">Generar y enviar</button></div><div id="sOut"></div></div>' + prueba;
   if ($('#mP')) $('#mP').onclick = function () { iniciarTrabajador($('#mE').value || true); };
   var sinInst = function () { var e = emps[+$('#sE').value]; $('#sI').disabled = !e.instalaciones.length; $('#sB').disabled = !e.instalaciones.length; };
@@ -755,7 +755,7 @@ function vEnviar() {
     if (correo && !/^\S+@\S+\.\S+$/.test(correo)) { $('#sErr').textContent = 'El correo no es válido.'; return; }
     if (!rutOK($('#sR').value)) { $('#sErr').textContent = 'Ingresa el RUT de la persona trabajadora: solo ella podrá rendir la inducción con este link.'; return; }
     if ($('#sT').value.trim() && !tel) { $('#sErr').textContent = 'El teléfono debe tener 8 dígitos después del +56 9.'; return; }
-    if (!correo && !tel) { $('#sErr').textContent = 'Ingresa el correo o el teléfono.'; return; }
+    if (!tel) { $('#sErr').textContent = 'Ingresa el teléfono (WhatsApp): 8 números después del +56 9.'; return; }
     busy(b, true, correo ? 'Enviando…' : 'Generando…');
     api('crearLink', { appUrl: appUrl(), datos: { instalacionId: $('#sI').value, trabajador: $('#sN').value, rut: $('#sR').value, correo: correo, telefono: tel } })
       .then(function (r) {
@@ -1249,7 +1249,7 @@ function vAprobado() {
 /* Ventana flotante con los pasos de la inducción (se muestra al comenzar). */
 function mostrarPasos() {
   var buk = ind.final && ind.final.activo !== false, achs = !!ind.achs;
-  var pasos = [['📝', 'Tus datos', 'Revisa tu nombre, RUT y cargo.'], ['▶️', 'Mira los videos', 'Son ' + ind.videos.length + ' videos cortos de seguridad.'],
+  var pasos = [['📝', 'Tus datos', 'Revisa tu nombre, RUT y cargo.'], ['▶️', 'Mira los videos', 'Videos cortos de seguridad.'],
     ['✅', 'Responde la prueba', ind.total + ' preguntas. Apruebas con ' + ind.minimo + '%.']];
   if (buk) pasos.push(['✍️', 'Firma en BUK', 'Te mostramos cómo firmar tu documento.']);
   if (achs) pasos.push(['🎓', 'Curso ACHS de 8 horas', 'Lo haces en ACHS y envías tu certificado a tu supervisor.']);
@@ -1274,14 +1274,14 @@ function pasoT() {
 }
 function tDatos() {
   $('#tb').innerHTML = '<div class="cabtrab">' + imgMarca(ind.marca) + '<button class="btn sm" id="tPasos" style="margin-left:auto">ℹ️ Ver los pasos</button></div><h2>Inducción de seguridad</h2><p class="sub">Razón social: <b id="xE"></b><br>Instalación: <b id="xI"></b></p>' +
-    '<p>Verás ' + ind.videos.length + ' videos y luego responderás una prueba de ' + ind.total + ' preguntas. Para aprobar necesitas ' + esc(criterioTxt(ind)) + '.</p>' +
+    '<p>Verás los videos de seguridad y luego responderás una prueba de ' + ind.total + ' preguntas. Para aprobar necesitas ' + esc(criterioTxt(ind)) + '.</p>' +
     '<div class="grid"><div><label for="tN">Nombre completo</label><input id="tN" autocomplete="name"></div>' +
     '<div><label for="tR">RUT</label><input id="tR" inputmode="text" autocapitalize="characters" maxlength="12" placeholder="12.345.678-9"><p class="hint" style="margin:4px 0 0">Escribe solo números y dígito verificador; los puntos y el guion se ponen solos.</p></div>' +
     (ind.cargos && ind.cargos.length
       ? '<div><label for="tC">Cargo</label><select id="tC"><option value="">Elige tu cargo</option>' + ind.cargos.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select><p class="hint" style="margin:4px 0 0">Según lo indicado en tu contrato de trabajo.</p></div>'
       : '<div><label for="tC">Cargo</label><input id="tC"></div>') +
     '<div><label for="tM">Correo</label><input id="tM" type="email" autocomplete="email" autocapitalize="none" placeholder="nombre@correo.cl"><p class="hint" style="margin:4px 0 0">Obligatorio: aquí te inscribiremos en el curso ACHS.</p></div>' +
-    '<div><label for="tF">Teléfono</label>' + fonoHtml('tF') + '</div></div>' +
+    '<div><label for="tF">Celular (WhatsApp)</label>' + fonoHtml('tF') + '<p class="hint" style="margin:4px 0 0">Obligatorio: para avisarte de tu curso ACHS.</p></div></div>' +
     '<div class="err" id="tE"></div><div class="row"><button class="btn pri full" id="tB">Continuar</button></div>';
   $('#xE').textContent = ind.empresa; $('#xI').textContent = ind.instalacion;
   $('#tPasos').onclick = mostrarPasos;
@@ -1292,7 +1292,7 @@ function tDatos() {
   $('#tB').onclick = function () {
     Object.keys(f).forEach(function (k) { tw.d[f[k]] = $('#' + k).value.trim(); });
     tw.d.rut = rutFmt(tw.d.rut); tw.d.telefono = fonoVal($('#tF')); tw.d.correo = String(tw.d.correo || '').replace(/\s+/g, '').toLowerCase(); $('#tM').value = tw.d.correo;
-    if ($('#tF').value.trim() && !tw.d.telefono) { $('#tE').textContent = 'El teléfono debe tener 8 dígitos después del +56 9.'; return; }
+    if (!tw.prueba && !tw.d.telefono) { $('#tE').textContent = 'Escribe tu celular: 8 números después del +56 9.'; return; }
     var d = tw.d, e = !d.nombre ? 'Escribe tu nombre completo.' : !rutOK(d.rut) ? 'El RUT no es válido.' : !d.cargo ? 'Elige tu cargo.' : ((d.correo || !tw.prueba) && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(d.correo)) ? 'Revisa tu correo: debe ser como nombre@correo.cl.' : '';
     if (e) { $('#tE').textContent = e; return; }
     tw.step = ind.videos.length ? 1 : 2; pasoT();
