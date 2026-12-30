@@ -225,6 +225,19 @@ body.modo-trab .marca h1 small{display:block}
 .eqbar span{font-size:14px;line-height:1.3}.eqbar small{display:block;opacity:.85;font-size:12px}
 .eqbar .btn{background:#fff;color:#151b26;border-color:#fff;white-space:nowrap}
 body.modo-eq main{padding-bottom:96px}
+/* Tiempo mínimo de inducción */
+.reloj-info{background:#eef3ff;border-radius:10px;padding:10px 12px;margin:10px 0}
+.reloj{margin:16px 0 4px;padding:12px 14px;border-radius:12px;background:#eef3ff;border:1px solid #c9d6f5;font-size:15px;line-height:1.45;display:flex;gap:8px}
+.reloj:empty{display:none}
+.reloj.espera{background:#fff6dc;border-color:#f2c94c}
+.reloj.ok{background:#e9f6ee;border-color:#9fd3b3}
+/* Preguntas de control por video */
+.qctrl{margin-top:12px;padding:12px 14px;border:2px solid var(--acc);border-radius:12px;background:#f8fafc}
+.qctrl-t{font-weight:700;margin-bottom:8px}
+.qc-p{margin:10px 0;padding:8px 10px;border-radius:10px}
+.qc-p.mal{background:#fdecea;border:1px solid #f3b3ab}
+.qc-p .opt{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-weight:400}
+.qcfg{margin-top:8px}.qcfg summary{cursor:pointer;font-weight:600;font-size:14px}
 </style>
 </head>
 <body>
@@ -269,6 +282,15 @@ function fmtFecha(f, conHora) {
 function fmtHora(f) { var s = fmtFecha(f, true); return s ? s.slice(11) : ''; }
 
 /** Tiempo de inducción. t = { modo: 'real' | 'fijo', fijo: minutos }. Real: redondeado a 5 minutos. */
+/* Horario y tiempo de inducción. Con hora de inicio (abre el link) y de término (termina los videos) se informa el tiempo real;
+   los registros antiguos, sin esas horas, se informan como antes. */
+function tieneHorario(r) { return !!(r && Number(r.inicio) && Number(r.fin) && Number(r.fin) >= Number(r.inicio)); }
+function horarioTxt(r) { return tieneHorario(r) ? fmtHora(r.inicio) + ' a ' + fmtHora(r.fin) : (r && r.fecha ? fmtHora(r.fecha) : ''); }
+function tiempoInd(r, t) {
+  if (!tieneHorario(r)) return fmtDuracion(r && r.duracion, t);
+  var min = Math.max(1, Math.round((Number(r.fin) - Number(r.inicio)) / 60000)), h = Math.floor(min / 60), m = min % 60;
+  return h ? h + (h === 1 ? ' hora' : ' horas') + (m ? ' ' + m + ' min' : '') : m + ' min';
+}
 function fmtDuracion(min, t) {
   t = t || {};
   if (t.modo !== 'real') min = Number(t.fijo) || 60;
@@ -293,7 +315,7 @@ function calcularCumplimiento(links, resultados) {
       linkId: l.id, empresa: l.empresa, instalacion: l.instalacion, supervisor: l.supervisor || '', creadorRol: (r && r.creadorRol) || l.creadorRol || '', apr: (r && r.apr) || l.apr || '',
       marca: l.marca || '', nombre: (r && r.nombre) || l.trabajador || '(sin nombre)', rut: (r && r.rut) || '', cargo: (r && r.cargo) || '',
       correo: (r && r.correo) || l.correo || '', enviado: l.creado, fecha: r ? r.fecha : null, pct: r ? r.pct : null,
-      duracion: r ? r.duracion : null, intentos: rs.length, estado: ap ? 'Aprobado' : rs.length ? 'Reprobado' : 'Pendiente', resultado: ap || r || null
+      duracion: r ? r.duracion : null, inicio: r ? r.inicio : null, fin: r ? r.fin : null, intentos: rs.length, estado: ap ? 'Aprobado' : rs.length ? 'Reprobado' : 'Pendiente', resultado: ap || r || null
     };
   });
   function agrupar(clave) {
@@ -367,8 +389,8 @@ function informePDF(jsPDF, autoTable, c, opciones) {
   if (y > 175) { doc.addPage(); y = 16; }
   doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(TINTA[0], TINTA[1], TINTA[2]); doc.text('Detalle por persona trabajadora', 14, y);
   autoTable(doc, Object.assign({ startY: y + 3,
-    head: [['Persona trabajadora / correo', 'RUT', 'Razón social', 'Instalación', 'Fecha', 'Hora', 'Link enviado por', 'Resultado', '%', 'Tiempo']],
-    body: c.personas.map(function (p) { return [p.nombre + (p.correo ? '\n' + p.correo : ''), p.rut, p.empresa, p.instalacion, fmtFecha(p.fecha), fmtHora(p.fecha), creadorTxt(p.supervisor, p.creadorRol), p.estado, p.pct == null ? '' : p.pct + '%', p.fecha ? fmtDuracion(p.duracion, opciones.tiempo) : '']; }),
+    head: [['Persona trabajadora / correo', 'RUT', 'Razón social', 'Instalación', 'Fecha', 'Horario', 'Link enviado por', 'Resultado', '%', 'Tiempo']],
+    body: c.personas.map(function (p) { return [p.nombre + (p.correo ? '\n' + p.correo : ''), p.rut, p.empresa, p.instalacion, fmtFecha(p.fecha), horarioTxt(p), creadorTxt(p.supervisor, p.creadorRol), p.estado, p.pct == null ? '' : p.pct + '%', p.fecha ? tiempoInd(p, opciones.tiempo) : '']; }),
     columnStyles: { 8: { halign: 'right' } },
     didParseCell: function (d) {
       if (d.section === 'body' && d.column.index === 7) {
@@ -389,9 +411,9 @@ function informeExcel(XLSX, c, tiempo) {
     ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: filas.length - 1, c: filas[0].length - 1 } }) };
     XLSX.utils.book_append_sheet(wb, ws, nombre);
   }
-  hoja('Detalle', [['Persona trabajadora', 'RUT', 'Correo', 'Cargo', 'Razón social', 'Instalación', 'Fecha de inducción', 'Hora de inducción', 'Link enviado por', 'Rol de quien envió el link', 'Resultado', 'Porcentaje', 'Tiempo de inducción']]
-    .concat(c.personas.map(function (p) { return [p.nombre, p.rut, p.correo, p.cargo, p.empresa, p.instalacion, fmtFecha(p.fecha), fmtHora(p.fecha), p.supervisor, p.creadorRol, p.estado, p.pct == null ? '' : p.pct + '%', p.fecha ? fmtDuracion(p.duracion, tiempo) : '']; })),
-    [30, 14, 30, 24, 32, 26, 16, 15, 24, 30, 12, 11, 18]);
+  hoja('Detalle', [['Persona trabajadora', 'RUT', 'Correo', 'Cargo', 'Razón social', 'Instalación', 'Fecha de inducción', 'Horario (inicio a término)', 'Link enviado por', 'Rol de quien envió el link', 'Resultado', 'Porcentaje', 'Tiempo de inducción']]
+    .concat(c.personas.map(function (p) { return [p.nombre, p.rut, p.correo, p.cargo, p.empresa, p.instalacion, fmtFecha(p.fecha), horarioTxt(p), p.supervisor, p.creadorRol, p.estado, p.pct == null ? '' : p.pct + '%', p.fecha ? tiempoInd(p, tiempo) : '']; })),
+    [30, 14, 30, 24, 32, 26, 16, 20, 24, 30, 12, 11, 18]);
   hoja('Por razón social', [['Razón social', 'Enviadas', 'Aprobadas', 'Reprobadas', 'Pendientes', 'Cumplimiento %']]
     .concat(c.porEmpresa.map(function (x) { return [x.empresa, x.enviados, x.aprobados, x.reprobados, x.pendientes, x.cumplimiento]; })), [34, 10, 10, 11, 11, 15]);
   hoja('Por instalación', [['Razón social', 'Instalación', 'Enviadas', 'Aprobadas', 'Reprobadas', 'Pendientes', 'Cumplimiento %']]
@@ -440,8 +462,9 @@ function certificadoPDF(jsPDF, r, opciones) {
     y += compacto ? 3 : 5;
   };
   seccion('Persona trabajadora', [['Nombre', r.nombre], ['RUT', r.rut], ['Cargo', r.cargo]]);
-  seccion('Datos de la inducción', [['Razón social', r.empresa], ['Instalación', r.instalacion], ['Fecha', fmtFecha(r.fecha)], ['Hora', fmtHora(r.fecha)],
-    ['Tiempo de inducción', fmtDuracion(r.duracion, opciones.tiempo) || '—'], ['Link enviado por', creadorTxt(r.supervisor, r.creadorRol)]]);
+  seccion('Datos de la inducción', [['Razón social', r.empresa], ['Instalación', r.instalacion], ['Fecha', fmtFecha(tieneHorario(r) ? r.inicio : r.fecha)]].concat(tieneHorario(r)
+    ? [['Hora de inicio', fmtHora(r.inicio)], ['Hora de término', fmtHora(r.fin)]] : [['Hora', fmtHora(r.fecha)]]).concat([
+    ['Tiempo de inducción', tiempoInd(r, opciones.tiempo) || '—'], ['Link enviado por', creadorTxt(r.supervisor, r.creadorRol)]]));
   doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(TINTA[0], TINTA[1], TINTA[2]);
   var dec = doc.splitTextToSize(ok
     ? 'Se certifica que la persona trabajadora individualizada recibió la información de los riesgos laborales (artículo 15 del D.S. N°44) y aprobó la evaluación de toma de conocimiento.'
@@ -508,7 +531,7 @@ function libsInformes() {
 function autoTableFn(doc, o) { return doc.autoTable(o); }
 // Modo "equipo de la empresa" (?eq=1): la inducción se hace en un equipo compartido y no queda nada guardado en él
 var EQUIPO = /[?&]eq=1(&|$)/.test(location.search), EQ_FIN = /[?&]eqfin=1(&|$)/.test(location.search), MEM = {};
-function lsTrab(k) { return EQUIPO && /^ind44_(cod|intro_|buk_)/.test(k); }
+function lsTrab(k) { return EQUIPO && /^ind44_(cod|intro_|buk_|ini_)/.test(k); }
 var LS = { get: function (k) { if (lsTrab(k)) return MEM[k] == null ? null : MEM[k]; try { return localStorage.getItem(k); } catch (e) { return null; } },
   set: function (k, v) { if (lsTrab(k)) { if (v == null) delete MEM[k]; else MEM[k] = String(v); return; } try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
 function linkEquipo(url) { return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'eq=1'; }
@@ -861,7 +884,7 @@ function vCumplimiento() {
       $('#tPer').innerHTML = c.personas.length ? c.personas.slice(0, 300).map(function (p, k) {
         return '<div class="it"><div class="top"><b>' + esc(p.nombre) + '</b><span>' + (p.estado !== 'Aprobado' && linkDe(p).vence && linkDe(p).vence < Date.now() ? '<span class="tag Reprobado" style="margin-right:6px">Link vencido</span>' : '') + '<span class="tag ' + p.estado + '">' + p.estado + (p.pct != null ? ' ' + p.pct + '%' : '') + '</span></span></div>' +
           '<div class="meta">' + (p.rut || linkDe(p).rut ? 'RUT ' + esc(p.rut || linkDe(p).rut) + ' · ' : '') + (p.cargo ? esc(p.cargo) + ' · ' : '') + esc(p.empresa) + ' · ' + esc(p.instalacion) + '</div>' +
-          '<div class="meta">' + (p.fecha ? 'Inducción ' + esc(fmtFecha(p.fecha, true)) + (fmtDuracion(p.duracion, d.tiempo) ? ' · ' + esc(fmtDuracion(p.duracion, d.tiempo)) : '') : 'Pendiente desde el ' + esc(fmtFecha(p.enviado))) + ' · Link enviado por: ' + esc(creadorTxt(p.supervisor, p.creadorRol)) + (p.intentos > 1 ? ' · ' + p.intentos + ' intentos' : '') + '</div>' +
+          '<div class="meta">' + (p.fecha ? 'Inducción ' + esc(tieneHorario(p) ? fmtFecha(p.inicio) + ', de ' + horarioTxt(p) : fmtFecha(p.fecha, true)) + (tiempoInd(p, d.tiempo) ? ' · ' + esc(tiempoInd(p, d.tiempo)) : '') : 'Pendiente desde el ' + esc(fmtFecha(p.enviado))) + ' · Link enviado por: ' + esc(creadorTxt(p.supervisor, p.creadorRol)) + (p.intentos > 1 ? ' · ' + p.intentos + ' intentos' : '') + '</div>' +
           '<div class="row" style="margin-top:8px">' + (p.resultado ? '<button class="btn sm" data-cert="' + k + '">Certificado PDF</button>' : '') +
           (p.estado !== 'Aprobado' && !esCoadmin() ? '<button class="btn sm" data-re="' + k + '">Reenviar link</button>' : '') +
           (!esCoadmin() && p.linkId ? '<button class="btn sm" data-eq="' + k + '">🏢 Abrir en este equipo</button>' : '') +
@@ -1076,12 +1099,10 @@ function vConfig() {
       '<div><label for="hV2">Video tutorial: realizar el curso (YouTube)</label><input id="hV2" type="url" value="' + esc(x.achs.video2) + '" placeholder="https://youtu.be/…"></div></div></div>' +
       '<h3>Preguntas de la prueba</h3><p class="hint">Primera línea: la pregunta. Debajo, una alternativa por línea; marca la correcta con <b>*</b> al inicio. Línea en blanco entre preguntas.</p>' +
       '<textarea id="cPre" style="min-height:320px">' + esc(x.preguntas.map(function (q) { return [q.p].concat(q.o.map(function (o, j) { return (j === q.c ? '*' : '') + o; })).join('\n'); }).join('\n\n')) + '</textarea>' +
-      '<h3>Aprobación, tiempo de inducción e informes</h3><div class="grid">' +
+      '<h3>Aprobación, horario e informes</h3><div class="grid">' +
       '<div><label for="cMin">Porcentaje mínimo de aprobación</label><input id="cMin" type="number" min="1" max="100" value="' + esc(aj.minimo || 78) + '"></div>' +
-      '<div><label for="cTm">Tiempo de inducción que se informa</label><select id="cTm"><option value="fijo"' + (aj.tiempo_modo !== 'real' ? ' selected' : '') + '>Duración fija del programa</option><option value="real"' + (aj.tiempo_modo === 'real' ? ' selected' : '') + '>Tiempo real registrado (redondeado a 5 min)</option></select></div>' +
-      '<div id="cTfBox"' + (aj.tiempo_modo === 'real' ? ' hidden' : '') + '><label for="cTf">Duración del programa (minutos)</label><input id="cTf" type="number" min="5" max="480" value="' + esc(aj.tiempo_fijo || 60) + '"></div></div>' +
+      '</div><p class="hint">El certificado muestra la hora de inicio (cuando la persona abre el link), la hora de término (cuando envía la prueba) y el tiempo real.</p>' +
       '<div class="grid"><div><label for="cVg">Vigencia del link si no se usa (días)</label><input id="cVg" type="number" min="1" max="365" value="' + esc(aj.vigencia_link || 30) + '"></div></div>' +
-      '<p class="hint">El tiempo real se mide desde que la persona abre la inducción hasta que envía la prueba.</p>' +
       '<label for="cRes">Otros correos que reciben el resumen semanal (separados por coma)</label><input id="cRes" value="' + esc(aj.correos_resumen || '') + '" placeholder="gerencia@empresa.cl, rrhh@empresa.cl">' +
       '<div class="grid g2"><div><label for="cRd">Día del resumen semanal</label><select id="cRd">' + ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'].map(function (n, i) { return '<option value="' + i + '"' + (i === (aj.resumen_dia == null ? 1 : +aj.resumen_dia) ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></div>' +
       '<div><label for="cRh">Hora del resumen semanal</label><select id="cRh">' + Array.apply(null, Array(24)).map(function (_, h) { return '<option value="' + h + '"' + (h === (aj.resumen_hora == null ? 8 : +aj.resumen_hora) ? ' selected' : '') + '>' + (h < 10 ? '0' : '') + h + ':00</option>'; }).join('') + '</select></div></div>' +
@@ -1090,7 +1111,6 @@ function vConfig() {
       '<div class="card peligro-zona"><h3 style="margin-top:0">Dejar la app en blanco</h3><p class="hint">Borra <b>todas</b> las inducciones enviadas y sus resultados (por ejemplo, las de prueba antes de presentar la app). No borra las cuentas ni la configuración. No se puede deshacer.</p>' +
       '<label for="bTxt">Escribe BORRAR para confirmar</label><input id="bTxt" autocomplete="off"><div class="row"><button class="btn peligro" id="bBtn">Borrar todas las inducciones</button></div></div>';
     $('#hAct').onchange = function () { $('#hMas').hidden = !this.checked; };
-    $('#cTm').onchange = function () { $('#cTfBox').hidden = this.value !== 'fijo'; };
     $('#bBtn').onclick = function () {
       var b = this; if ($('#bTxt').value.trim().toUpperCase() !== 'BORRAR') { toast('Escribe BORRAR para confirmar.'); return; }
       busy(b, true, 'Borrando…');
@@ -1122,7 +1142,8 @@ function vConfig() {
     $('#eAdd').onclick = function () { emps.push({ id: '', nombre: '', marca: MARCA_GRUPO, aprId: '', inst: '', cargos: '', temario: '' }); pintaEmps(); var l = $('#eLista').lastElementChild; if (l) l.scrollIntoView({ block: 'center' }); };
     pintaEmps();
     /* ---- editor de videos ---- */
-    var vids = x.videos.map(function (v) { return { t: v.t, u: v.u, estado: '' }; });
+    var qTexto = function (q) { return (q || []).map(function (x) { return [x.p].concat(x.o.map(function (o, j) { return (j === x.c ? '*' : '') + o; })).join('\n'); }).join('\n\n'); };
+    var vids = x.videos.map(function (v) { return { t: v.t, u: v.u, qt: qTexto(v.q), estado: '' }; });
     var pintaVids = function () {
       $('#vLista').innerHTML = vids.length ? vids.map(function (v, k) {
         var id = ytId(v.u);
@@ -1131,11 +1152,15 @@ function vConfig() {
           '<div><label style="margin-top:0">' + (k + 1) + '. Título</label><input data-f="t" value="' + esc(v.t) + '">' +
           '<label>Link de YouTube</label><input data-f="u" type="url" value="' + esc(v.u) + '" placeholder="Pega aquí el link">' +
           '<div class="' + (/^✓/.test(v.estado) ? 'okm' : 'err') + '">' + esc(v.estado) + '</div>' +
+          '<details class="qcfg"' + (v.qt ? ' open' : '') + '><summary>Preguntas de control' + (v.qt ? ' (' + bloques(v.qt).length + ')' : ' (opcional)') + '</summary>' +
+          '<p class="hint" style="margin:4px 0">Se responden apenas termina este video y hay que acertarlas para seguir. No cuentan en la nota. Máximo 3. Mismo formato que la prueba: pregunta, alternativas, la correcta con <b>*</b>, línea en blanco entre preguntas.</p>' +
+          '<textarea data-f="q" style="min-height:110px" placeholder="¿Qué debes hacer antes de usar un extintor?\n*Verificar que el manómetro esté en verde\nAgitarlo con fuerza\nRetirar la etiqueta">' + esc(v.qt || '') + '</textarea></details>' +
           '<div class="row" style="margin-top:4px"><button class="btn sm" data-a="up"' + (k ? '' : ' disabled') + '>↑ Subir</button><button class="btn sm" data-a="down"' + (k < vids.length - 1 ? '' : ' disabled') + '>↓ Bajar</button><button class="btn sm peligro" data-a="del">Quitar</button></div></div></div>';
       }).join('') : '<p class="hint">Aún no hay videos.</p>';
       $('#vLista').querySelectorAll('.vrow').forEach(function (row) {
         var k = +row.dataset.k;
         row.querySelector('[data-f=t]').oninput = function () { vids[k].t = this.value; };
+        row.querySelector('[data-f=q]').oninput = function () { vids[k].qt = this.value; };
         row.querySelector('[data-f=u]').onchange = function () { vids[k].u = this.value.trim(); revisar(k, false); };
         row.querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function () {
           var a = b.dataset.a;
@@ -1175,7 +1200,15 @@ function vConfig() {
       var lineas = function (t) { return String(t || '').split('\n').map(function (z) { return z.trim(); }).filter(Boolean); };
       var empresasG = emps.map(function (e) { return { id: e.id, nombre: e.nombre.trim(), marca: e.marca, aprId: e.aprId, instalaciones: lineas(e.inst), cargos: lineas(e.cargos), temario: lineas(e.temario) }; });
       if (empresasG.some(function (e) { return !e.nombre; })) err = 'Hay una razón social sin nombre.';
-      var videos = vids.filter(function (v) { return v.t.trim(); }).map(function (v) { return { t: v.t.trim(), u: (v.u || '').trim() }; });
+      var videos = vids.filter(function (v) { return v.t.trim(); }).map(function (v, n) {
+        var q = bloques(v.qt || '').map(function (b, j) {
+          var k = -1, o = b.slice(1).map(function (z, m) { if (/^\*/.test(z)) k = m; return z.replace(/^\*\s*/, ''); });
+          if (!err && (o.length < 2 || k < 0)) err = 'Video ' + (n + 1) + ', pregunta de control ' + (j + 1) + ': necesita al menos 2 alternativas y una marcada con *.';
+          return { p: b[0], o: o, c: k };
+        });
+        if (!err && q.length > 3) err = 'Video ' + (n + 1) + ': máximo 3 preguntas de control.';
+        return { t: v.t.trim(), u: (v.u || '').trim(), q: q };
+      });
       if (!err && vids.some(function (v) { return !v.t.trim() && v.u; })) err = 'Hay un video sin título: escríbele uno o quítalo (revisa los marcados en rojo).';
       if (!err && videos.some(function (v) { return v.u && !ytId(v.u); })) err = 'Hay un link de video que no es de YouTube.';
       var preguntas = bloques($('#cPre').value).map(function (b, i) {
@@ -1193,7 +1226,7 @@ function vConfig() {
       if (err) { $('#cE').textContent = err; return; }
       $('#cE').textContent = '';
       var b = this; busy(b, true, 'Guardando…');
-      api('guardarConfig', { config: { empresas: empresasG, videos: videos, preguntas: preguntas, minimo: +$('#cMin').value || 78, tiempo_modo: $('#cTm').value, tiempo_fijo: +$('#cTf').value || 60, vigencia_link: +$('#cVg').value || 30,
+      api('guardarConfig', { config: { empresas: empresasG, videos: videos, preguntas: preguntas, minimo: +$('#cMin').value || 78, tiempo_modo: aj.tiempo_modo || 'fijo', tiempo_fijo: aj.tiempo_fijo === undefined ? 60 : aj.tiempo_fijo, vigencia_link: +$('#cVg').value || 30,
         achs: { codigo: $('#hCod').value.trim(), contenido: $('#hCon').value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean), activo: $('#hAct').checked, plazo: +$('#hPl').value || 30, recordatorios: $('#hRec').checked, curso: $('#hCur').value.trim(), modulos: $('#hMod').value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean),
           urlCuenta: $('#hUc').value.trim(), urlCapacita: $('#hUa').value.trim(), video1: $('#hV1').value.trim(), video2: $('#hV2').value.trim() },
         final: { activo: $('#fAct').checked, titulo: $('#fTit').value.trim(), texto: $('#fTxt').value.trim(), video: fVid, pasos: $('#fPas').value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean), docs: docs },
@@ -1231,7 +1264,11 @@ function iniciarTrabajador(prueba) {
     if (!ind) { app.innerHTML = '<div class="card narrow"><h2>Link no válido</h2><p>Este link no existe o ya no está activo. Pide uno nuevo a tu supervisor.</p></div>'; return; }
     if (ind.vencido) { aplicarMarca(ind.marca); app.innerHTML = '<div class="card narrow"><div class="cabtrab">' + imgMarca(ind.marca) + '</div><h2>Link vencido</h2><p>Este link de inducción de ' + esc(ind.empresa) + ' ya venció porque no se usó a tiempo.</p><p class="hint">Pide a tu supervisor que te lo renueve; puedes seguir usando este mismo link una vez renovado.</p></div>'; return; }
     if (ind.caducado) { vAprobado(); return; }
-    aplicarMarca(ind.marca); tw.inicio = Date.now();
+    aplicarMarca(ind.marca);
+    // Hora de inicio = cuando abre el link (se mantiene si cierra y vuelve a abrir el mismo día)
+    var kIni = 'ind44_ini_' + (CODIGO || 'prueba'), ini = prueba ? 0 : Number(LS.get(kIni)) || 0;
+    if (!ini || ini > Date.now() || Date.now() - ini > 12 * 3600e3) { ini = Date.now(); if (!prueba) LS.set(kIni, String(ini)); }
+    tw.inicio = ini; tw.fin = 0;
     var verIntro = !LS.get('ind44_intro_' + (CODIGO || 'prueba'));
     tw.d = prueba ? { nombre: 'Persona de prueba', rut: '11.111.111-1', cargo: (ind.cargos || [])[0] || 'Cargo de prueba', correo: '', telefono: '' }
                   : { nombre: ind.trabajador || '', rut: ind.rut || '', correo: ind.correo || '', telefono: ind.telefono || '' };
@@ -1313,16 +1350,43 @@ function tVideos() {
     ind.videos.map(function (v, i) {
       var p = tw.prog[i];
       return '<div class="vid"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><b>' + (i + 1) + '. ' + esc(v.t) + '</b>' +
-        (p.visto ? '<span class="tag Aprobado">Visto ✓</span>' : '<span>' + (tw.prueba ? '<button class="btn sm" data-skip="' + i + '">Saltar (prueba)</button> ' : '') + '<button class="btn sm' + (actual === i ? '' : ' pri') + '" data-v="' + i + '">' + (actual === i ? 'Reproduciendo…' : 'Ver video') + '</button></span>') + '</div>' +
-        '<div class="prog"><i id="pg' + i + '" style="width:' + Math.round(p.pct * 100) + '%"></i></div><div id="pl' + i + '"></div></div>';
+        (p.visto ? '<span class="tag Aprobado">Visto ✓</span>' : p.ctrl ? '<span class="tag Pendiente">Faltan las preguntas</span>' : '<span>' + (tw.prueba ? '<button class="btn sm" data-skip="' + i + '">Saltar (prueba)</button> ' : '') + '<button class="btn sm' + (actual === i ? '' : ' pri') + '" data-v="' + i + '">' + (actual === i ? 'Reproduciendo…' : 'Ver video') + '</button></span>') + '</div>' +
+        '<div class="prog"><i id="pg' + i + '" style="width:' + Math.round(p.pct * 100) + '%"></i></div><div id="pl' + i + '"></div>' + (p.ctrl && !p.visto ? controlHtml(i) : '') + '</div>';
     }).join('') +
     '<div class="row"><button class="btn" id="tA">Volver</button><button class="btn pri" id="tB"' + (todos ? '' : ' disabled') + '>Ir a la prueba</button></div>';
   $('#tA').onclick = function () { tw.step = 0; pasoT(); };
-  $('#tB').onclick = function () { tw.step = 2; pasoT(); };
+  $('#tB').onclick = function () { if (!tw.prog.every(function (p) { return p.visto; })) return; tw.step = 2; pasoT(); };
+  app.querySelectorAll('[data-qok]').forEach(function (b) { b.onclick = function () { revisarControl(+b.dataset.qok); }; });
+  app.querySelectorAll('[data-qre]').forEach(function (b) { b.onclick = function () { var i = +b.dataset.qre; tw.prog[i].ctrl = false; tw.prog[i].pct = 0; verVideo(i); }; });
   app.querySelectorAll('[data-v]').forEach(function (b) { b.onclick = function () { verVideo(+b.dataset.v); }; });
   app.querySelectorAll('[data-skip]').forEach(function (b) { b.onclick = function () { marcarVisto(+b.dataset.skip); }; });
 }
-function marcarVisto(i) { tw.prog[i].visto = true; tw.prog[i].pct = 1; pararPlayer(); tVideos(); }
+function marcarVisto(i) {
+  var p = tw.prog[i], q = (ind.videos[i] && ind.videos[i].q) || [];
+  p.pct = 1;
+  if (q.length && !p.ctrlOk) { p.ctrl = true; p.ctrlErr = ''; pararPlayer(); tVideos(); var c = $('#qc' + i); if (c) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+  p.visto = true; pararPlayer(); tVideos();
+}
+/* Preguntas de control: se responden al terminar el video; hay que acertar todas para marcarlo como visto (no cuentan en la nota) */
+function controlHtml(i) {
+  var q = ind.videos[i].q || [], p = tw.prog[i];
+  return '<div class="qctrl" id="qc' + i + '"><div class="qctrl-t">✋ Antes de seguir, responde ' + (q.length > 1 ? 'estas ' + q.length + ' preguntas' : 'esta pregunta') + ' sobre el video</div>' +
+    q.map(function (x, j) {
+      return '<div class="qc-p' + (p.malas && p.malas.indexOf(j) >= 0 ? ' mal' : '') + '"><b>' + esc(x.p) + '</b>' + x.o.map(function (o, k) {
+        return '<label class="opt"><input type="radio" name="qc' + i + '_' + j + '" value="' + k + '"' + (p.resp && p.resp[j] === k ? ' checked' : '') + '> ' + esc(o) + '</label>';
+      }).join('') + '</div>';
+    }).join('') +
+    (p.ctrlErr ? '<p class="err">' + esc(p.ctrlErr) + '</p>' : '') +
+    '<div class="row"><button class="btn sm" data-qre="' + i + '">Ver el video otra vez</button><button class="btn pri sm" data-qok="' + i + '">Comprobar respuestas</button></div></div>';
+}
+function revisarControl(i) {
+  var q = ind.videos[i].q || [], p = tw.prog[i], resp = [], malas = [];
+  q.forEach(function (x, j) { var r = app.querySelector('input[name="qc' + i + '_' + j + '"]:checked'); resp[j] = r ? +r.value : -1; if (resp[j] !== x.c) malas.push(j); });
+  p.resp = resp;
+  if (resp.some(function (r) { return r < 0; })) { p.ctrlErr = 'Responde todas las preguntas.'; p.malas = []; tVideos(); return; }
+  if (malas.length) { p.ctrlErr = (malas.length === 1 ? 'Una respuesta no es correcta' : 'Hay ' + malas.length + ' respuestas que no son correctas') + ' (marcada en rojo). Revísala o vuelve a ver el video.'; p.malas = malas; tVideos(); $('#qc' + i).scrollIntoView({ block: 'center' }); return; }
+  p.ctrl = false; p.ctrlOk = true; p.malas = []; p.ctrlErr = ''; p.visto = true; toast('¡Bien! Respuestas correctas.'); tVideos();
+}
 function respaldo(i, motivo) {
   var v = ind.videos[i]; pararPlayer();
   $('#pl' + i).innerHTML = '<p class="hint" style="margin-top:10px">' + esc(motivo) + '</p><div class="row">' + (/^https:\/\//.test(v.u) ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(v.u) + '">Abrir en YouTube</a>' : '') + '<button class="btn" id="mv' + i + '">Ya lo vi completo</button></div>';
@@ -1369,7 +1433,7 @@ function tPrueba() {
     if (falta >= 0) { $('#tE').textContent = 'Falta responder la pregunta ' + (falta + 1) + '.'; document.getElementsByName('q' + falta)[0].scrollIntoView({ block: 'center' }); return; }
     if (!$('#tOk').checked) { $('#tE').textContent = 'Marca "Estoy de acuerdo" para enviar.'; return; }
     var b = this; busy(b, true, 'Enviando…');
-    api('enviarPrueba', { codigo: CODIGO, prueba: tw.prueba, empresaId: ind.empresaId || '', duracion: Math.max(1, Math.round((Date.now() - (tw.inicio || Date.now())) / 60000)), datos: tw.d, respuestas: tw.resp }).then(function (r) { tw.res = r; tw.step = 3; pasoT(); })
+    api('enviarPrueba', { codigo: CODIGO, prueba: tw.prueba, empresaId: ind.empresaId || '', duracion: Math.max(1, Math.round((Date.now() - (tw.inicio || Date.now())) / 60000)), inicio: tw.inicio, fin: Date.now(), ahora: Date.now(), datos: tw.d, respuestas: tw.resp }).then(function (r) { tw.res = r; if (r.aprobado && !tw.prueba) LS.set('ind44_ini_' + CODIGO, null); tw.step = 3; pasoT(); })
       .catch(function (e) { $('#tE').textContent = errMsg(e); busy(b, false); });
   };
 }
